@@ -62,7 +62,7 @@ static DWORD game_code;                   /* how it ended */
 static int hover = -1;
 static int page;                          /* 0 play, 1 settings, 2 controls */
 static int tab;                           /* controls: 0 moves, 1 strikes, 2 saber lock, 3 menus */
-static int stab;                          /* settings: 0 General, 1 Graphics, 2 Debug, 3 Experimental (shown before Debug) */
+static int stab;                          /* settings: 0 General, 1 Graphics, 2 Debug, 3 Experimental, 4 Cheats (both shown before Debug) */
 static int ov_fps = 1, ov_cpu = 1, ov_gpu = 1;   /* Debug: what F3 shows in the game (native_overlay.txt) */
 static int autopress_sel;
 static int ptrhide_sel;                         /* General (TFU2): no Wii Remote pointer in play (native_pointer.txt) */
@@ -91,6 +91,7 @@ static int full_sel, shape_sel, unlock_sel, log_sel = 1, bots_sel = 1, logos_sel
 static wchar_t last_when[64], last_why[200], cpu_name[128], built_when[64], version[32];
 static int has_avx2, built, update_waiting;
 
+#define OPT_MAX 48                                       /* room for this many drop-down lists in the settings */
 enum { B_NPLAY, B_NSET, B_NCTL, B_NREL, B_MIN, B_CLOSE,
        B_PLAY, B_LOG, B_FULLCHK, B_UNLCHK, B_REPORT, B_FOLDER,
        B_GPU0, B_GPU1, B_GPU2, B_WIN, B_FULL, B_SH0, B_SH1, B_SH2, B_UN1, B_UN0, B_BOT0, B_BOT1, B_BOT2, B_BOT3,
@@ -98,7 +99,7 @@ enum { B_NPLAY, B_NSET, B_NCTL, B_NREL, B_MIN, B_CLOSE,
        B_STAB0, B_STAB1, B_LOC, B_RES, B_MENU0, B_MENU1, B_FPS30, B_FPS60, B_STRAP0, B_STRAP1,
        B_STAB2, B_OFPS0, B_OFPS1, B_OCPU0, B_OCPU1, B_OGPU0, B_OGPU1, B_AUTO0, B_AUTO1,
        B_CAM0, B_CAM1, B_PTR0, B_PTR1,
-       B_TAB0, B_TAB1, B_TAB2, B_TAB3, B_RESET, B_STAB3, B_O0, B_N = B_O0 + 32 };   /* B_O0...: the settings' drop-down lists (opts) */
+       B_TAB0, B_TAB1, B_TAB2, B_TAB3, B_RESET, B_STAB3, B_STAB4, B_O0, B_N = B_O0 + OPT_MAX };   /* B_O0...: the settings' drop-down lists (opts) */
 #define LSD 1
 #define TFU 2
 /* left, top, width, height at 96 dpi; the page each one is on (-1: all); only for one game (0: both);
@@ -137,6 +138,7 @@ static struct { int x, y, w, h, page, only, st; } box[B_N] = {
     {MX, 100, 160, 34, 2, LSD}, {MX + 168, 100, 160, 34, 2, LSD}, {MX + 336, 100, 160, 34, 2, LSD}, {MX + 504, 100, 160, 34, 2, LSD},
     {MX, 510, 210, 34, 2, LSD},
     {MX + 336, 100, 160, 34, 1, TFU},                                              /* the Experimental tab (between Graphics and Debug) */
+    {MX + 420, 100, 132, 34, 1, TFU},                                              /* the Cheats tab (after Experimental) */
 };
 #ifdef GAME_TFU2
 #define THIS_GAME TFU
@@ -183,7 +185,23 @@ static int og_ofps(void) { return !ov_fps; }             static void os_ofps(int
 static int og_ocpu(void) { return !ov_cpu; }             static void os_ocpu(int v) { ov_cpu = !v; write_overlay(); }
 static int og_ogpu(void) { return !ov_gpu; }             static void os_ogpu(int v) { ov_gpu = !v; write_overlay(); }
 static int og_auto(void) { return !autopress_sel; }      static void os_auto(int v) { autopress_sel = !v; write_autopress(autopress_sel); }
-/* tab: 1 General, 2 Graphics, 3 Debug, 4 Experimental (stab + 1); only: one game (0: both); the lists' order is the order on the page */
+/* TFU2, for finding faults: the processor cuts and turns away 3D triangles as before (TFU2_CPU_CUT), and the chip's
+   thread works out every point alone (TFU2_ONE_DECODE) - both in native_menu.txt */
+static int cpucut_sel, onedec_sel, cpulight_sel, nopose_sel, noshader_sel, nocin_sel;   /* nocin_sel: cutscene objects not smoothed (TFU2_NO_CINELEM) */   /* noshader_sel: the graphics card's general program for everything (TFU2_NO_SPEC, TFU2_NO_FASTPS) */   /* nopose_sel: characters' animation not smoothed (TFU2_NO_POSE) */           /* cpulight_sel: the processor lights every point (TFU2_CPU_LIGHT) */
+static int og_cut(void) { return cpucut_sel; }           static void os_cut(int v) { cpucut_sel = v; save_menu(); }
+static int og_dec(void) { return onedec_sel; }           static void os_dec(int v) { onedec_sel = v; save_menu(); }
+static int og_lit(void) { return cpulight_sel; }         static void os_lit(int v) { cpulight_sel = v; save_menu(); }
+static int og_pose(void) { return nopose_sel; }          static void os_pose(int v) { nopose_sel = v; save_menu(); }
+static int og_shd(void) { return noshader_sel; }         static void os_shd(int v) { noshader_sel = v; save_menu(); }
+static int og_cin(void) { return nocin_sel; }            static void os_cin(int v) { nocin_sel = v; save_menu(); }
+/* TFU2's cheats (native_cheats.txt): each opens something without earning it; all off by default */
+enum { CH_N = 8 };
+static const char *const ch_name[CH_N] = {"costumes", "crystals", "powers", "levels", "unleashed", "cheats", "help", "multiplayer"};
+static int ch_sel[CH_N];
+static void write_cheats(void);
+#define CHEAT(i) static int og_ch##i(void) { return ch_sel[i]; } static void os_ch##i(int v) { ch_sel[i] = v; write_cheats(); }
+CHEAT(0) CHEAT(1) CHEAT(2) CHEAT(3) CHEAT(4) CHEAT(5) CHEAT(6) CHEAT(7)
+/* tab: 1 General, 2 Graphics, 3 Debug, 4 Experimental, 5 Cheats (stab + 1); only: one game (0: both); the lists' order is the order on the page */
 static const struct { int tab, only; const wchar_t *label; int n; const wchar_t *ch[6]; int (*get)(void); void (*set)(int); } opts[] = {
     {1, LSD, L"Everything unlocked", 2, {L"On", L"Off"}, og_unlock, os_unlock},
     {1, TFU, L"Company logos at the start", 2, {L"Play", L"Skip"}, og_logo, os_logo},
@@ -195,17 +213,31 @@ static const struct { int tab, only; const wchar_t *label; int n; const wchar_t 
     {2, 0, L"Drawn by", 3, {L"CPU", L"Intel graphics", L"NVIDIA / AMD"}, og_gpu, os_gpu},
     {2, 0, L"Screen", 2, {L"Window", L"Full screen"}, og_full, os_full},
     {2, 0, L"Aspect Ratio", 2, {L"4:3", L"16:9"}, og_shape, os_shape},
-    {2, 0, L"Frame Rate", 4, {L"30 (Default)", L"60 (Experimental)", L"120 (Experimental)", L"240 (Experimental)"}, og_fps, os_fps},
+    {2, 0, L"Frame Rate", 4, {L"30 (Default)", L"60", L"120 (Experimental)", L"240 (Experimental)"}, og_fps, os_fps},
     {2, 0, L"Anti-Aliasing", 6, {L"None", L"FXAA", L"SMAA", L"MSAA 2x", L"MSAA 4x", L"MSAA 8x"}, og_aa, os_aa},
     {2, 0, L"Anisotropic filtering", 3, {L"4x", L"8x", L"16x"}, og_aniso, os_aniso},
     {4, TFU, L"Keyboard and mouse camera", 2, {L"New", L"Original"}, og_kbcam, os_kbcam},
     {4, TFU, L"Controller camera", 2, {L"New", L"Original"}, og_padcam, os_padcam},
     {4, TFU, L"Camera up / down  (new cameras)", 2, {L"Normal", L"Inverted"}, og_inv, os_inv},
     {4, TFU, L"Duel bots in multiplayer", 4, {L"None", L"1", L"2", L"3"}, og_bots, os_bots},
+    {5, TFU, L"All costumes", 2, {L"Off", L"On"}, og_ch0, os_ch0},
+    {5, TFU, L"All lightsaber crystals", 2, {L"Off", L"On"}, og_ch1, os_ch1},
+    {5, TFU, L"All Force upgrades, and points for them", 2, {L"Off", L"On"}, og_ch2, os_ch2},
+    {5, TFU, L"All levels in Replay Level", 2, {L"Off", L"On"}, og_ch3, os_ch3},
+    {5, TFU, L"Unleashed difficulty", 2, {L"Off", L"On"}, og_ch4, os_ch4},
+    {5, TFU, L"All cheats in the game's Cheats menu", 2, {L"Off", L"On"}, og_ch5, os_ch5},
+    {5, TFU, L"All pages in Help", 2, {L"Off", L"On"}, og_ch6, os_ch6},
+    {5, TFU, L"Multiplayer characters and arenas", 2, {L"Off", L"On"}, og_ch7, os_ch7},
     {3, 0, L"Overlay: frame rate", 2, {L"Show", L"Hide"}, og_ofps, os_ofps},
     {3, 0, L"Overlay: CPU utilisation", 2, {L"Show", L"Hide"}, og_ocpu, os_ocpu},
     {3, 0, L"Overlay: GPU utilisation", 2, {L"Show", L"Hide"}, og_ogpu, os_ogpu},
     {3, TFU, L"Auto press  (testing)", 2, {L"On", L"Off"}, og_auto, os_auto},
+    {3, TFU, L"3D triangles cut and culled by", 2, {L"Graphics card", L"CPU (old way)"}, og_cut, os_cut},
+    {3, TFU, L"Vertex helper threads", 2, {L"On", L"Off"}, og_dec, os_dec},
+    {3, TFU, L"Lighting worked out by", 2, {L"Graphics card", L"CPU (old way)"}, og_lit, os_lit},
+    {3, TFU, L"Character animation smoothing", 2, {L"On", L"Off"}, og_pose, os_pose},
+    {3, TFU, L"Graphics card shader speed-ups", 2, {L"On", L"Off"}, og_shd, os_shd},
+    {3, TFU, L"Cutscene object smoothing", 2, {L"On", L"Off"}, og_cin, os_cin},
 };
 #define OPT_N ((int)(sizeof opts / sizeof opts[0]))
 #define OPT_COLX 370                                     /* the second column, from MX */
@@ -222,18 +254,27 @@ static void layout(void)
                               B_LOGO0, B_LOGO1, B_HELP0, B_HELP1, B_DBG0, B_DBG1, B_MENU0, B_MENU1, B_FPS30, B_FPS60, B_STRAP0, B_STRAP1,
                               B_OFPS0, B_OFPS1, B_OCPU0, B_OCPU1, B_OGPU0, B_OGPU1, B_AUTO0, B_AUTO1, B_CAM0, B_CAM1, B_PTR0, B_PTR1};
     for (unsigned i = 0; i < sizeof old / sizeof old[0]; i++) box[old[i]].page = 9;   /* (no such page) */
-    box[B_STAB2].x = THIS_GAME == TFU ? MX + 504 : MX + 336;
-    int slot[5] = {0, 2, 1, 0, 0};                      /* per tab (1..4): the first free place */
+    if (THIS_GAME == TFU) {                               /* five tabs in a row */
+        static const int row[5] = {B_STAB0, B_STAB1, B_STAB3, B_STAB4, B_STAB2};
+        for (int i = 0; i < 5; i++) { box[row[i]].x = MX + 140 * i; box[row[i]].w = 132; }
+    } else box[B_STAB2].x = MX + 336;
+    int slot[6] = {0, 2, 1, 0, 0, 0};                   /* per tab (1..5): the first free place */
     box[B_RES].x = MX; box[B_RES].y = OPT_Y0 + 24; box[B_RES].w = OPT_W; box[B_RES].h = 36;
-    for (int i = 0; i < OPT_N && i < 32; i++) {
+    for (int i = 0; i < OPT_N && i < OPT_MAX; i++) {
         const int b = B_O0 + i, k = slot[opts[i].tab];
         box[b].page = 1; box[b].only = opts[i].only; box[b].st = opts[i].tab;
         box[b].x = MX + (k & 1) * OPT_COLX; box[b].y = OPT_Y0 + (k / 2) * OPT_ROW + 24; box[b].w = OPT_W; box[b].h = 36;
         if (!opts[i].only || opts[i].only == THIS_GAME) slot[opts[i].tab]++;
     }
-    for (int i = OPT_N; i < 32; i++) box[B_O0 + i].page = 9;
+    for (int i = OPT_N; i < OPT_MAX; i++) box[B_O0 + i].page = 9;
 }
-static int stab_button(void) { return stab == 0 ? B_STAB0 : stab == 1 ? B_STAB1 : stab == 2 ? B_STAB2 : B_STAB3; }
+static int opt_rows(int tab)                             /* how many rows of lists a tab has, for this game */
+{
+    int n = 0;
+    for (int i = 0; i < OPT_N; i++) if (opts[i].tab == tab && (!opts[i].only || opts[i].only == THIS_GAME)) n++;
+    return (n + 1) / 2;
+}
+static int stab_button(void) { return stab == 0 ? B_STAB0 : stab == 1 ? B_STAB1 : stab == 2 ? B_STAB2 : stab == 3 ? B_STAB3 : B_STAB4; }
 /* the open list: under its box, or over it near the bottom of the window */
 static void od_rect(int *x, int *y, int *w, int *h)
 {
@@ -439,6 +480,14 @@ static void write_unlock(int on)
     write_text(L"native_unlock.txt", t);
 }
 
+static void write_cheats(void)
+{
+    char t[600] = "";
+    for (int i = 0; i < CH_N; i++) { strcat(t, ch_name[i]); strcat(t, ch_sel[i] ? "=on\n" : "=off\n"); }
+    strcat(t, "\nThis file belongs to TFU2 PC (the launcher's Settings, Cheats): on = open without earning it.\n");
+    write_text(L"native_cheats.txt", t);
+}
+
 static void write_bots(int n)             /* the first line only: the character: line and the rest stay */
 {
     static char b[4096], t[4200];
@@ -525,8 +574,9 @@ static void write_logos(int skip)
 
 static void save_menu(void)
 {
-    char t[100];
-    snprintf(t, sizeof t, "full=%d\nshape=%d\nlog=%d\nres=%dx%d\nmenu=%d\nfps=%d\n", full_sel, shape_sel, log_sel, RES[res_sel].w, RES[res_sel].h, menu_sel, FPS_OF(fps60_sel));
+    char t[200];
+    snprintf(t, sizeof t, "full=%d\nshape=%d\nlog=%d\nres=%dx%d\nmenu=%d\nfps=%d\ncpucut=%d\nonedecode=%d\ncpulight=%d\nnopose=%d\nnoshader=%d\nnocin=%d\n", full_sel, shape_sel, log_sel, RES[res_sel].w, RES[res_sel].h,
+             menu_sel, FPS_OF(fps60_sel), cpucut_sel, onedec_sel, cpulight_sel, nopose_sel, noshader_sel, nocin_sel);
     write_text(L"native_menu.txt", t);
 }
 
@@ -538,6 +588,15 @@ static void load_settings(void)
     gpu_sel = !strncmp(b, "intel", 5) ? 1 : !strncmp(b, "on", 2) ? 2 : 0;
     gpu_crashed = !strncmp(b, "off (", 5);
     unlock_sel = read_text(L"native_unlock.txt", b, sizeof b) ? !(b[0] && (b[0] | 32) == 'o' && (b[1] | 32) == 'f') : 1;
+    {   /* (each at the start of a line) */
+        const int have = read_text(L"native_cheats.txt", b, sizeof b);
+        for (int i = 0; i < CH_N; i++) {
+            char k[32]; const int l = snprintf(k, sizeof k, "%s=on", ch_name[i]);
+            const char *p = have ? b : NULL;
+            while (p && (p = strstr(p, k)) && p != b && p[-1] != '\n') p += l;
+            ch_sel[i] = p != NULL;
+        }
+    }
     bots_sel = read_text(L"native_bots.txt", b, sizeof b) && b[0] >= '0' && b[0] <= '3' ? b[0] - '0' : THIS_GAME == TFU ? 0 : 1;   /* TFU2: none
                                                                                               unless asked (a bot is Wii Remote 2, and the story listens to it) */
     logos_sel = !(read_text(L"native_logos.txt", b, sizeof b) && !strncmp(b, "play", 4));   /* skipped unless asked for */
@@ -572,6 +631,18 @@ static void load_settings(void)
         if (p) { const int v = atoi(p + 4); fps60_sel = v == 240 ? 3 : v == 120 ? 2 : v == 60 ? 1 : 0; }
         p = strstr(b, "menu=");
         if (p) menu_sel = p[5] != '0';
+        p = strstr(b, "cpucut=");
+        cpucut_sel = p && p[7] == '1';
+        p = strstr(b, "onedecode=");
+        onedec_sel = p && p[10] == '1';
+        p = strstr(b, "cpulight=");
+        cpulight_sel = p && p[9] == '1';
+        p = strstr(b, "nopose=");
+        nopose_sel = p && p[7] == '1';
+        p = strstr(b, "noshader=");
+        noshader_sel = p && p[9] == '1';
+        p = strstr(b, "nocin=");
+        nocin_sel = p && p[6] == '1';
         p = strstr(b, "res=");
         int w = 0, h = 0;
         if (p && sscanf(p + 4, "%dx%d", &w, &h) == 2)
@@ -951,6 +1022,13 @@ static void game_env(void)                               /* the game reads these
     _snwprintf(rs, 32, L"%dx%d", RES[res_sel].w, RES[res_sel].h); rs[31] = 0;
     SetEnvironmentVariableW(L"LSD_RES", rs);              /* Render Resolution */
     SetEnvironmentVariableW(L"LSD_FPS", fps60_sel == 3 ? L"240" : fps60_sel == 2 ? L"120" : fps60_sel ? L"60" : L"30");   /* Frame Rate */
+    SetEnvironmentVariableW(L"TFU2_CPU_CUT", cpucut_sel ? L"1" : NULL);       /* Debug: the old ways, for finding faults */
+    SetEnvironmentVariableW(L"TFU2_ONE_DECODE", onedec_sel ? L"1" : NULL);
+    SetEnvironmentVariableW(L"TFU2_CPU_LIGHT", cpulight_sel ? L"1" : NULL);
+    SetEnvironmentVariableW(L"TFU2_NO_POSE", nopose_sel ? L"1" : NULL);
+    SetEnvironmentVariableW(L"TFU2_NO_SPEC", noshader_sel ? L"1" : NULL);
+    SetEnvironmentVariableW(L"TFU2_NO_FASTPS", noshader_sel ? L"1" : NULL);
+    SetEnvironmentVariableW(L"TFU2_NO_CINELEM", nocin_sel ? L"1" : NULL);
 }
 
 static int start(void)                                   /* 1: the game is on its way */
@@ -1075,7 +1153,7 @@ static void click(int b)
     case B_GPU0: gpu_sel = 0; gpu_crashed = 0; write_gpu("off"); break;    /* the processor */
     case B_GPU1: gpu_sel = 1; gpu_crashed = 0; write_gpu("intel"); break;  /* the Intel graphics chip */
     case B_GPU2: gpu_sel = 2; gpu_crashed = 0; write_gpu("on"); break;     /* the NVIDIA or AMD card */
-    case B_STAB0: case B_STAB1: case B_STAB2: case B_STAB3: stab = b == B_STAB3 ? 3 : b == B_STAB2 ? 2 : b - B_STAB0; dd_open = 0; od_open = -1;
+    case B_STAB0: case B_STAB1: case B_STAB2: case B_STAB3: case B_STAB4: stab = b == B_STAB4 ? 4 : b == B_STAB3 ? 3 : b == B_STAB2 ? 2 : b - B_STAB0; dd_open = 0; od_open = -1;
         if (focus >= 0 && !shown(focus)) focus = b; break;
     case B_OFPS0: case B_OFPS1: ov_fps = b == B_OFPS0; write_overlay(); break;
     case B_OCPU0: case B_OCPU1: ov_cpu = b == B_OCPU0; write_overlay(); break;
@@ -1344,11 +1422,11 @@ static void dd_box(HDC dc, int b, const wchar_t *t, int open)
 
 static void page_settings(HDC dc)
 {
-    static const wchar_t *tabs[4] = {L"General", L"Graphics", L"Debug", L"Experimental"};
-    static const int tb[4] = {B_STAB0, B_STAB1, B_STAB2, B_STAB3};
+    static const wchar_t *tabs[5] = {L"General", L"Graphics", L"Debug", L"Experimental", L"Cheats"};
+    static const int tb[5] = {B_STAB0, B_STAB1, B_STAB2, B_STAB3, B_STAB4};
     layout();
     text_f(dc, MX, 50, 600, 56, L"Settings", 34, 300, L"Segoe UI Light", RGB(240, 244, 250), DT_LEFT | DT_SINGLELINE);
-    for (int i = 0; i < 4; i++) if (shown(tb[i])) button(dc, tb[i], tabs[i], stab == i, 14);
+    for (int i = 0; i < 5; i++) if (shown(tb[i])) button(dc, tb[i], tabs[i], stab == i, 14);
     for (int i = 0; i < OPT_N; i++) {                     /* this tab's lists */
         const int b = B_O0 + i;
         if (!shown(b)) continue;
@@ -1374,14 +1452,21 @@ static void page_settings(HDC dc)
              aa_sel >= 3 ? L"MSAA smooths edges best but costs the most: at a high Render Resolution, 8x needs a strong card." : L"",
              12, 400, DIM, DT_LEFT | DT_WORDBREAK);
     } else if (stab == 2) {
-        text(dc, MX, OPT_Y0 + 2 * OPT_ROW, 700, 80, !ov_fps && !ov_cpu && !ov_gpu ? L"The overlay: press F3 in the game. All three hidden: F3 does nothing." :
+        const int ty = OPT_Y0 + opt_rows(3) * OPT_ROW;        /* (under the lists, however many this game has) */
+        text(dc, MX, ty, 700, 80, !ov_fps && !ov_cpu && !ov_gpu ? L"The overlay: press F3 in the game. All three hidden: F3 does nothing." :
              L"The overlay: press F3 in the game to show or hide it, in the top left corner. CPU and GPU give the whole PC's use, and the game's share in brackets."
              , 12, 400, DIM, DT_LEFT | DT_WORDBREAK);
         if (THIS_GAME == TFU)
-            text(dc, MX, OPT_Y0 + 2 * OPT_ROW + 44, 700, 40, autopress_sel ? L"Auto press on: with nobody pressing anything, the game plays itself through the menus." :
+            text(dc, MX, ty + 44, 700, 40, autopress_sel ? L"Auto press on: with nobody pressing anything, the game plays itself through the menus." :
                  L"Auto press off: the game only does what you press.", 12, 400, DIM, DT_LEFT | DT_WORDBREAK);
+    } else if (stab == 4) {
+        text(dc, MX, OPT_Y0 + opt_rows(5) * OPT_ROW, 700, 80,
+             L"Each one opens something in the game's menus without earning it. "
+             L"Turned off again, you are back to what you have really unlocked - except crystals and Force upgrades: "
+             L"once you open those screens, the game saves every crystal and the extra upgrade points.",
+             12, 400, DIM, DT_LEFT | DT_WORDBREAK);
     } else {
-        text(dc, MX, OPT_Y0 + 2 * OPT_ROW, 700, 80,
+        text(dc, MX, OPT_Y0 + opt_rows(4) * OPT_ROW, 700, 80,
              L"New: the port's own story camera - it looks up and down, keeps clear of walls and floors, and leaves cutscenes to the game. "
              L"Original: the game's own camera, as on the Wii (left and right only). Camera up / down applies to the new cameras. "
              L"Duel bots: computer players added to multiplayer duels.",

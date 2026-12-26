@@ -1108,6 +1108,7 @@ QTE_HOOKS = {0x803571D0: "rt_qte_pre", 0x80357BC0: "rt_qte_top", 0x80357610: "rt
              0x80183290: "rt_cam_eye_back",   # ... its eye read (8025AFC0), the first thing after: the game's eye back
              0x801BD810: "rt_cin_frame",      # Frame rate above 30: an in-engine cutscene's frame number (time x 30) - how far into the frame
              0x801BD990: "rt_cin_elem",       # ... each element (camera, actor) placed from its 30-a-second frame: smoothed
+             0x802219F0: "rt_cin_bone_at", 0x80221B00: "rt_cin_bone_turn",   # ... each bone of a character in it given its place (r5), its turn
              0x8021EF30: "rt_pose_src",       # ... a character about to be drawn: its bones smoothed between 30-a-second poses
              0x8021F330: "rt_pose_src2",      # (the way the game usually enters it: r3 = the model data)
              0x802EE660: "rt_pause_set", 0x8033F860: "rt_pause_set",   # the pause screen (story / multiplayer) pauses (r4 1) or
@@ -1118,6 +1119,23 @@ QTE_HOOKS = {0x803571D0: "rt_qte_pre", 0x80357BC0: "rt_qte_top", 0x80357610: "rt
              0x8017A030: "rt_xml_alloc",      # ... the room for it (called from 802D3FA8: room for a longer one) ...
              0x8017B320: "rt_xml_read",       # ... reading it (from 802D3FC0: read, then changed - see xml_change)
              0x801E5500: "rt_aim_pointing",   # targeting asks "is the Remote pointing at the screen?": not, with the pointer hidden
+             0x80223390: "rt_tag_frame",      # Frame rate above 30: a tag's place (a hand, a grapple point) at the animation's exact frame
+             0x801B7DB0: "rt_cape_in",        # Frame rate above 30: capes and other hanging bones, one step (r3 them, f1 the step): made for its length
+             0x80100050: "rt_step_in",        # Frame rate above 30: the picture's step measured (in whole milliseconds): made exact after it
+             0x802DFFC0: "rt_ul_costumes",   # Cheats: the costume screen asks whether things are unlocked
+             0x803309F0: "rt_ul_crystals", 0x80330C10: "rt_ul_crystals", 0x80331750: "rt_ul_crystals", 0x80332000: "rt_ul_crystals",   # Cheats: the lightsaber colour and power crystals asks whether things are unlocked
+             0x802FFED0: "rt_ul_powers", 0x803003D0: "rt_ul_powers", 0x803006A0: "rt_ul_powers", 0x803283C0: "rt_ul_powers",   # Cheats: the Force Upgrades screen asks whether things are unlocked
+             0x802E47C0: "rt_ul_levels", 0x802E4CE0: "rt_ul_levels", 0x802E4FA0: "rt_ul_levels",   # Cheats: the Replay Level screen asks whether things are unlocked
+             0x802E5D70: "rt_ul_unleashed", 0x802E61A0: "rt_ul_unleashed",   # Cheats: the difficulty screen asks whether things are unlocked
+             0x802DF680: "rt_ul_cheats",   # Cheats: the game's own Cheats screen asks whether things are unlocked
+             0x803691B0: "rt_ul_help",   # Cheats: the Help screen asks whether things are unlocked
+             0x800B4590: "rt_repulse",        # the player's input, each step (r3): Force Repulse asked for by its button
+             0x802DE6F0: "rt_aim_commit",     # a move takes the aim it goes by (r3 the aim, r4 1 the pointer's): Force Push never backwards
+             0x802DE5E0: "rt_aim_side",       # ... and which side that is on (his animation: forward, left, right, back): the same aim's
+             0x802AFC50: "rt_push_in",        # Force Push takes the point it goes towards (r3, +84)
+             0x80225C50: "rt_look_in",        # Frame rate above 30: a head turned to look at someone, faded in and out (r3 it, f1 the step)
+             0x80222240: "rt_pkt_in",         # Frame rate above 30: a character's draw packet: its bones copied from the character's own (+B0)
+             0x805256E4: "rt_memmove",        # the game's memmove (dest, source, count): the PC's own, where both lie in memory
              0x801600A0: "rt_spin_drift",     # spinners at full speed: a little drift, so their angles don't repeat (Kamino's fans)
              0x80336870: "rt_cust_lights",    # the Customize screen lights its selected button: ours is dimmed first
              0x80336630: "rt_cust_event",     # the Customize screen (pause menu) takes a button: our Costumes button opens the costume screen
@@ -1144,12 +1162,19 @@ POLL_FIX = {   # function: (exact generated line, replacement) - see where it is
                  ("/* 8039AD60 1C85007D */ r4 = r5 * (uint32_t)125;", "/* 8039AD60 1C85007D */ r4 = r5 * (uint32_t)33;  /* (PC: was 125) */")),
 }
 QTE_SIGN = ((0x802D3F00, 0x9421FD90), (0x802D3F04, 0x7C0802A6), (0x8017A030, 0x4BFFFC70), (0x8017B320, 0x80030004), (0x8017B324, 0x2C000000),
-            (0x801E5500, 0x88030214), (0x8033C51C, 0xC02D953C), (0x801600A0, 0x9421FDA0), (0x80160204, 0xC02294F4), (0x80160214, 0xD03E0288), (0x80336870, 0x9421FFF0), (0x80336890, 0x818C0040), (0x803368B4, 0x807F0128), (0x80336630, 0x9421FFE0), (0x80336674, 0x2C050012), (0x802E3570, 0x9421FFF0), (0x802E3584, 0x8803012C), (0x80388CF0, 0x9421FFE0), (0x80388DA8, 0x38000003),
+            (0x801E5500, 0x88030214), (0x8033C51C, 0xC02D953C), (0x80222240, 0x9421FFB0), (0x80223390, 0x9421FE70), (0x802233F0, 0x7CFF3B78), (0x80223440, 0x48301CAD), (0x801B7E08, 0xC0029B84), (0x801B5968, 0xC0390040), (0x801B5A48, 0xC0390048), (0x801B5A8C, 0xC039003C), (0x801B5974, 0xC0390044), (0x801B6C64, 0xC0390054), (0x801BDE0C, 0x48063BE5), (0x801BDE2C, 0x48063CD5), (0x801BDCE0, 0x8017002C), (0x801000E4, 0xD03E01B8), (0x801000E8, 0xD02DAD90), (0x8010014C, 0xD03E01AC), (0x80100158, 0xD00DB178), (0x801F27F0, 0xD01E01B0), (0x801F27C4, 0x90BE01B4), (0x80225C50, 0xC0030020), (0x80225C64, 0xC0030024), (0x80225C98, 0xEC23082A), (0x80225CB4, 0xC002A3FC), (0x80225CC4, 0xD0030020), (0x8021AAE0, 0x9421FEF0), (0x8021ABC4, 0x7C7FD214), (0x80222438, 0x809300B0), (0x8022243C, 0x483032A9), (0x805256E4, 0x9421FFF0), (0x805256E8, 0x7C032040), (0x80525720, 0x8C66FFFF), (0x801600A0, 0x9421FDA0), (0x80160204, 0xC02294F4), (0x80160214, 0xD03E0288), (0x80336870, 0x9421FFF0), (0x80336890, 0x818C0040), (0x803368B4, 0x807F0128), (0x80336630, 0x9421FFE0), (0x80336674, 0x2C050012), (0x802E3570, 0x9421FFF0), (0x802E3584, 0x8803012C), (0x80388CF0, 0x9421FFE0), (0x80388DA8, 0x38000003),
             (0x800FD7C0, 0x9421FFB0), (0x80385080, 0x9421FFE0), (0x80298F80, 0x9421FFE0), (0x802E3440, 0x7FA3EB78), (0x802E3474, 0x4BE1A34D),
             (0x802D3FA8, 0x4BEA6089), (0x802D3FC0, 0x4BEA7361), (0x802E0410, 0x9421FFE0), (0x80336A90, 0x806DB81C), (0x802E0DB8, 0x48055CD9), (0x802DFA10, 0x9421FFE0), (0x801BD810, 0x9421FFE0), (0x801BD814, 0x7C0802A6), (0x801BD990, 0x9421FF30), (0x801BD994, 0x7C0802A6), (0x8021EF30, 0x9421FFA0), (0x8021EF34, 0x7C0802A6), (0x8021F330, 0x7C651B78), (0x8021F334, 0x80630000), (0x8023E980, 0xC0430000), (0x8023E98C, 0xD04DB214), (0x80101210, 0x9421FFB0), (0x801AFD10, 0x9421FFE0), (0x801AFD24, 0x83C40B70), (0x80183290, 0x9421FFF0), (0x801832A4, 0x4BFFFB9D), (0x802EE660, 0x2C040000), (0x802EE66C, 0x80046988), (0x8033F860, 0x2C040000), (0x8033F86C, 0x80046988), (0x802E7280, 0x9421FF60), (0x800FB1C0, 0x800DAAC4), (0x800FB1E0, 0x482A1421), (0x803571D0, 0x9421FFC0), (0x803571FC, 0x88030050), (0x80357708, 0x9803004E), (0x803576D4, 0x8803004C),
             (0x80357BC0, 0x9421FF90), (0x80357BE4, 0x88030071),
             (0x802E8214, 0x4809766D), (0x802E8224, 0x9864042C), (0x8037F880, 0x80030014), (0x8037F8B4, 0x88660011), (0x8037F994, 0x88660011))
-QTE_MAY_SKIP = (0x801F3DC0, 0x8037F880, 0x8037F960, 0x800FB1B0, 0x8017B320, 0x80336630, 0x802E3570, 0x801E5500)      # the runtime may answer these itself: 1 = the game's function is left out
+QTE_MAY_SKIP = (0x801F3DC0, 0x8037F880, 0x8037F960, 0x800FB1B0, 0x8017B320, 0x80336630, 0x802E3570, 0x801E5500, 0x805256E4)      # the runtime may answer these itself: 1 = the game's function is left out
+
+
+# called again once the game's function is done (after QTE_HOOKS' own): a character drawn - its bones given back as the game
+# left them, so what the game reads of them next isn't our in-between pose (the Gorog's head shook while it held you)
+QTE_AFTER = {0x802DFFC0: "rt_ul_done", 0x803309F0: "rt_ul_done", 0x80330C10: "rt_ul_done", 0x80331750: "rt_ul_done", 0x80332000: "rt_ul_done", 0x802FFED0: "rt_ul_done", 0x803003D0: "rt_ul_done", 0x803006A0: "rt_ul_done", 0x803283C0: "rt_ul_done", 0x802E47C0: "rt_ul_done", 0x802E4CE0: "rt_ul_done", 0x802E4FA0: "rt_ul_done", 0x802E5D70: "rt_ul_done", 0x802E61A0: "rt_ul_done", 0x802DF680: "rt_ul_done", 0x803691B0: "rt_ul_done", 0x802AFC50: "rt_push_out", 0x801B7DB0: "rt_cape_out", 0x80100050: "rt_step_out", 0x80225C50: "rt_look_out", 0x80222240: "rt_pkt_out"}   # a character's draw packet made: whose it is (pkt_map, for the bone smoothing)
+# (rt_pose_after: off - the game places what a character holds by its bones, so given back the game's own pose,
+                 # the held one ran a step ahead of the smoothed hand holding it: Starkiller in the Gorog's grip)
 
 
 def hook_qte(text, start, log=print):
@@ -1158,8 +1183,9 @@ def hook_qte(text, start, log=print):
             continue
         m_ = re.search(r"void fn_%08X\(CPUContext \*ctx\) \{ body_([0-9A-F]{8})\(ctx, 0x%08Xu\); \}" % (a_, a_), text)
         if m_:
-            text = text.replace(m_.group(0), "void fn_%08X(CPUContext *ctx) { %s(ctx); body_%s(ctx, 0x%08Xu); }" % (a_, QTE_HOOKS[a_], m_.group(1), a_), 1)
-    return hook_qte_one(text, start, log)
+            after = " %s(ctx);" % QTE_AFTER[a_] if a_ in QTE_AFTER else ""
+            text = text.replace(m_.group(0), "void fn_%08X(CPUContext *ctx) { %s(ctx); body_%s(ctx, 0x%08Xu);%s }" % (a_, QTE_HOOKS[a_], m_.group(1), a_, after), 1)
+    return hook_qte_one(text, start, log) if start in QTE_HOOKS else text   # (else: only another way in is hooked)
 
 
 def hook_qte_one(text, start, log=print):
@@ -1167,15 +1193,16 @@ def hook_qte_one(text, start, log=print):
     one = "void fn_%08X(CPUContext *ctx) { body_%08X(ctx, 0x%08Xu); }" % (start, start, start)
     if one in text and start in QTE_MAY_SKIP:
         return text.replace(one, "void fn_%08X(CPUContext *ctx) { if (%s(ctx)) return; body_%08X(ctx, 0x%08Xu); }" % (start, QTE_HOOKS[start], start, start), 1)
+    after = " %s(ctx);" % QTE_AFTER[start] if start in QTE_AFTER else ""
     if one in text:
-        return text.replace(one, "void fn_%08X(CPUContext *ctx) { %s(ctx); body_%08X(ctx, 0x%08Xu); }" % (start, QTE_HOOKS[start], start, start), 1)
+        return text.replace(one, "void fn_%08X(CPUContext *ctx) { %s(ctx); body_%08X(ctx, 0x%08Xu);%s }" % (start, QTE_HOOKS[start], start, start, after), 1)
     if head not in text:
         log("Note: couldn't hook function %08X (quick-time prompts on buttons)" % start)
         return text
     text = text.replace(head, "static void game_%08X(CPUContext *ctx)\n{" % start, 1)
     if start in QTE_MAY_SKIP:                             # the hook may leave it out altogether
         return text + "void fn_%08X(CPUContext *ctx)\n{\n    if (%s(ctx)) return;\n    game_%08X(ctx);\n}\n" % (start, QTE_HOOKS[start], start)
-    return text + "void fn_%08X(CPUContext *ctx)\n{\n    %s(ctx);\n    game_%08X(ctx);\n}\n" % (start, QTE_HOOKS[start], start)
+    return text + "void fn_%08X(CPUContext *ctx)\n{\n    %s(ctx);\n    game_%08X(ctx);%s\n}\n" % (start, QTE_HOOKS[start], start, after)
 
 
 def hook_game(text, start, log=print):
@@ -1455,7 +1482,7 @@ def write_output(dol, outdir, per_file=400, log=print, extra=(), progress=None, 
                 text = hook_probe(text, start, log)
             if m is None and tfu2 and probe and start in (0x800B0D10, 0x800B0D60):
                 text = hook_leaves(text, start, log)
-            if m is None and start in QTE_HOOKS and qte:
+            if m is None and qte and (start in QTE_HOOKS or any("void fn_%08X(CPUContext *ctx) { body_" % a in text for a in QTE_HOOKS)):
                 text = hook_qte(text, start, log)
             parts.append(text)
             parts.append("\n")
@@ -1464,6 +1491,13 @@ def write_output(dol, outdir, per_file=400, log=print, extra=(), progress=None, 
         if progress:
             progress(n // per_file + 1, total)
 
+    if qte:                                               # every hook in its place? (one that isn't would do nothing, unnoticed)
+        whole = "".join(files.values())
+        for a in QTE_HOOKS:
+            m = re.search(r"void fn_%08X\(CPUContext \*ctx\)\s*\{" % a, whole)   # (its body, not where it is only named)
+            if not m or QTE_HOOKS[a] + "(ctx)" not in whole[m.end():m.end() + 80]:
+                log("Note: the hook %s on %08X isn't in place" % (QTE_HOOKS[a], a))
+        del whole
     changed = sum(write_file(os.path.join(outdir, name), text) for name, text in files.items())
     for name in os.listdir(outdir):   # old pieces from a bigger earlier run would clash when linking
         if name.startswith("recomp_") and name.endswith(".c") and name not in files:
@@ -1559,14 +1593,24 @@ void rt_pause_set(CPUContext *ctx);
 void rt_cam_pos(CPUContext *ctx);                                /* the story camera: up / down (see there) */
 void rt_cam_eye_in(CPUContext *ctx);                            /* a view works out its zone: from our camera (see there) */
 void rt_xml_begin(CPUContext *ctx); void rt_xml_alloc(CPUContext *ctx); int rt_xml_read(CPUContext *ctx);   /* Costumes in the pause menu */
-int rt_aim_pointing(CPUContext *ctx); void rt_spin_drift(CPUContext *ctx); void rt_cust_lights(CPUContext *ctx); int rt_cust_event(CPUContext *ctx); int rt_cos_back(CPUContext *ctx); void rt_cos_set(CPUContext *ctx);
+int rt_aim_pointing(CPUContext *ctx); int rt_memmove(CPUContext *ctx); void rt_spin_drift(CPUContext *ctx); void rt_cust_lights(CPUContext *ctx); int rt_cust_event(CPUContext *ctx); int rt_cos_back(CPUContext *ctx); void rt_cos_set(CPUContext *ctx);
 int rt_nat_mod2u(CPUContext *ctx); int rt_nat_div2u(CPUContext *ctx); int rt_nat_stricmp(CPUContext *ctx); int rt_nat_namehash(CPUContext *ctx);   /* game helpers in PC code */
 void rt_cin_frame(CPUContext *ctx);                             /* in-engine cutscenes above 30 a second: how far into the frame */
 void rt_cin_elem(CPUContext *ctx);                              /* ... each element placed: smoothed between its frames */
+void rt_tag_frame(CPUContext *ctx);                             /* ... a tag's place at the animation's exact frame */
+void rt_look_in(CPUContext *ctx);                              /* ... a head's turn to look at someone, faded in and out */
+void rt_look_out(CPUContext *ctx);
+void rt_cin_bone_at(CPUContext *ctx); void rt_cin_bone_turn(CPUContext *ctx);   /* ... and each bone of a character in it */
+void rt_repulse(CPUContext *ctx); void rt_aim_commit(CPUContext *ctx); void rt_aim_side(CPUContext *ctx); void rt_push_in(CPUContext *ctx); void rt_push_out(CPUContext *ctx);   /* Force Repulse, Force Push */
+void rt_cape_in(CPUContext *ctx); void rt_cape_out(CPUContext *ctx);   /* ... capes and other hanging bones */
+void rt_step_in(CPUContext *ctx); void rt_step_out(CPUContext *ctx);   /* ... each picture's step, exact */
 void rt_pose_src(CPUContext *ctx);                              /* ... a character drawn: its bones smoothed between poses */
 void rt_pose_src2(CPUContext *ctx);
+void rt_pose_after(void);                                       /* ... and drawn: its bones back as the game left them */
+void rt_pkt_in(CPUContext *ctx); void rt_pkt_out(CPUContext *ctx);   /* ... whose each draw packet is */
 void rt_cam_eye_back(CPUContext *ctx);
 void rt_cam_done(CPUContext *ctx);                              /* the pause screen pauses / resumes the game */                            /* ... moves its cursors: a mouse player's goes where the mouse is */
+void rt_ul_costumes(CPUContext *ctx); void rt_ul_crystals(CPUContext *ctx); void rt_ul_powers(CPUContext *ctx); void rt_ul_levels(CPUContext *ctx); void rt_ul_unleashed(CPUContext *ctx); void rt_ul_cheats(CPUContext *ctx); void rt_ul_help(CPUContext *ctx); void rt_ul_done(CPUContext *ctx);   /* Cheats: a screen asks what is unlocked */
 int rt_unlock_ask(CPUContext *ctx);                              /* a multiplayer character or arena unlocked? 1 = answered here */
 void rt_mind_event(CPUContext *ctx);                             /* the player's input events: Mind Trick (action 33) */
 int rt_strap_make(CPUContext *ctx);                              /* the Wii strap screen is made: 1 = left out (native_strap.txt "skip") */
@@ -1633,14 +1677,29 @@ static inline uint32_t MEM_READ32(uint32_t a) {
     if (RT_MEM2(a)) { uint32_t v; memcpy(&v, RT_M2(a), 4); return __builtin_bswap32(v); }
     return rt_far_read(a, 32);
 }
-static inline void MEM_WRITE8(uint32_t a, uint32_t v) { if (RT_NEAR(a)) *RT_M1(a) = (uint8_t)v; else if (RT_MEM2(a)) *RT_M2(a) = (uint8_t)v; else rt_far_write(a, v, 8); }
+/* The graphics write pipe (0xCC008000): millions of command words a second at high frame rates - straight into its 32 bytes
+   here (each one called the runtime before: a tenth of the game thread); rt_pipe_full hands a full block over. */
+extern uint8_t rt_wgp[40];
+extern unsigned rt_wgp_n;
+extern int rt_pipe_on;
+void rt_pipe_full(void);
+#define RT_PIPE(a) (((a) & ~0x1Fu) == 0xCC008000u && rt_pipe_on)
+static inline void MEM_WRITE8(uint32_t a, uint32_t v) {
+    if (RT_NEAR(a)) *RT_M1(a) = (uint8_t)v; else if (RT_MEM2(a)) *RT_M2(a) = (uint8_t)v;
+    else if (RT_PIPE(a)) { rt_wgp[rt_wgp_n++] = (uint8_t)v; if (rt_wgp_n >= 32) rt_pipe_full(); }
+    else rt_far_write(a, v, 8);
+}
 static inline void MEM_WRITE16(uint32_t a, uint32_t v) {
     uint16_t b = __builtin_bswap16((uint16_t)v);
-    if (RT_NEAR(a)) memcpy(RT_M1(a), &b, 2); else if (RT_MEM2(a)) memcpy(RT_M2(a), &b, 2); else rt_far_write(a, v, 16);
+    if (RT_NEAR(a)) memcpy(RT_M1(a), &b, 2); else if (RT_MEM2(a)) memcpy(RT_M2(a), &b, 2);
+    else if (RT_PIPE(a)) { memcpy(rt_wgp + rt_wgp_n, &b, 2); rt_wgp_n += 2; if (rt_wgp_n >= 32) rt_pipe_full(); }
+    else rt_far_write(a, v, 16);
 }
 static inline void MEM_WRITE32(uint32_t a, uint32_t v) {
     uint32_t b = __builtin_bswap32(v);
-    if (RT_NEAR(a)) memcpy(RT_M1(a), &b, 4); else if (RT_MEM2(a)) memcpy(RT_M2(a), &b, 4); else rt_far_write(a, v, 32);
+    if (RT_NEAR(a)) memcpy(RT_M1(a), &b, 4); else if (RT_MEM2(a)) memcpy(RT_M2(a), &b, 4);
+    else if (RT_PIPE(a)) { memcpy(rt_wgp + rt_wgp_n, &b, 4); rt_wgp_n += 4; if (rt_wgp_n >= 32) rt_pipe_full(); }
+    else rt_far_write(a, v, 32);
 }
 extern uint32_t g_reservation_addr;
 extern int g_reservation_valid;
@@ -2547,6 +2606,10 @@ typedef struct {                                          /* what one draw needs
     int32_t imtx[6][4];                                   /* per matrix: ma mb mc md, me mf power */
     int32_t su[8][4];                                     /* per coordinate: its size in texels (s, t) */
     int32_t tsz[8][4];                                    /* per map: the game's texture size, wrap s, wrap t */
+    /* lighting on the card (see lit_pick): the two colour channels' settings (colour, alpha, colour, alpha); on, the texture
+       places holding the point's place and normal in view space, which channels are read; material, ambient; the 8 lights */
+    int32_t lctl[4], lsel[4];
+    float lmat[2][4], lamb[2][4], lcol[8][4], la[8][4], lk[8][4], lkn[8][4], lpos[8][4], ldir[8][4];
 } GpuDraw;
 typedef struct { void *view; int wrap_s, wrap_t, smooth, mips; } GpuTex;
 typedef struct { uint32_t dst; int x0, y0, w, h, W, H, half, fmt, pixfmt, inten, filt[3]; float gamma; } GpuCopy;
@@ -2620,12 +2683,38 @@ int gpu_peek(uint32_t *colour, uint32_t *z) { return 0; }
 #define EH 528
 #define VERT 148                                          /* one point: place 4, colours 2 x 4, texture places 8 x 3, a mark */
 static const char hlsl_draw[] =
-"cbuffer C : register(b0) { float4 vp0, vp1; int4 m0, m1; int4 reg[4]; float4 ts[8]; int4 st[32]; int4 ind; int4 iref[4]; int4 icmd[4]; int4 imtx[6]; int4 su[8]; int4 tsz[8]; };\n"
+"cbuffer C : register(b0) { float4 vp0, vp1; int4 m0, m1; int4 reg[4]; float4 ts[8]; int4 st[32]; int4 ind; int4 iref[4]; int4 icmd[4]; int4 imtx[6]; int4 su[8]; int4 tsz[8];\n"
+" int4 lctl, lsel; float4 lmat[2], lamb[2], lcol[8], la[8], lk[8], lkn[8], lpos[8], ldir[8]; };\n"
 "struct VI { float4 p:P; float4 c0:C0; float4 c1:C1; float3 t0:T0; float3 t1:T1; float3 t2:T2; float3 t3:T3; float3 t4:T4; float3 t5:T5; float3 t6:T6; float3 t7:T7; };\n"
-"struct VO { float4 p:SV_Position; float4 c0:C0; float4 c1:C1; float3 t0:T0; float3 t1:T1; float3 t2:T2; float3 t3:T3; float3 t4:T4; float3 t5:T5; float3 t6:T6; float3 t7:T7; };\n"
+"struct VO { float4 p:SV_Position; float4 c0:C0; float4 c1:C1; float3 t0:T0; float3 t1:T1; float3 t2:T2; float3 t3:T3; float3 t4:T4; float3 t5:T5; float3 t6:T6; float3 t7:T7; float3 cd:SV_ClipDistance0; };\n"
+/* cd: a 3D draw is cut where the chip cuts (gx_side): behind the camera, nearer than the nearest, beyond the farthest */
+/* the chip's lighting (gx_lights_f and the colour channels in gx_decode), the same sums, for draws whose points bring
+   their raw colours, and their place and normal in view space in two spare texture places (lsel) */
+"float3 tsel(VI v, int i) { return i == 0 ? v.t0 : i == 1 ? v.t1 : i == 2 ? v.t2 : i == 3 ? v.t3 : i == 4 ? v.t4 : i == 5 ? v.t5 : i == 6 ? v.t6 : v.t7; }\n"
+"float4 lights(int ctl, float3 P, float3 N, float4 acc, bool alpha) {\n"
+" int mask = ((ctl >> 2) & 15) | ((ctl >> 7) & 0xF0); if ((ctl & 2) == 0 || mask == 0) return acc;\n"
+" int dif = (ctl >> 7) & 3, att = (ctl >> 9) & 3;\n"
+" [loop] for (int i = 0; i < 8; i++) { if (((mask >> i) & 1) == 0) continue;\n"
+"  float3 L = lpos[i].xyz - P, D = ldir[i].xyz; float d2 = dot(L, L), d = sqrt(d2), a = 1;\n"
+"  if (d > 0) L /= d; else L = N; float nl = dot(L, N);\n"
+"  if (att == 1) { float h = nl >= 0 ? dot(D, N) : 0; h = max(h, 0); float3 K = dif != 0 ? lkn[i].xyz : lk[i].xyz;\n"
+"   float top = la[i].x + la[i].y * h + la[i].z * h * h, bot = K.x + K.y * h + K.z * h * h; a = top <= 0 || bot == 0 ? 0 : top / bot; }\n"
+"  else if (att == 3) { float c = max(dot(L, D), 0);\n"
+"   float top = la[i].x + la[i].y * c + la[i].z * c * c, bot = lk[i].x + lk[i].y * d + lk[i].z * d2; a = top <= 0 || bot == 0 ? 0 : top / bot; }\n"
+"  if (dif == 1) a *= nl; else if (dif == 2) a *= nl > 0 ? nl : 0;\n"
+"  if (alpha) acc.a += a * lcol[i].a / 255.0; else acc.rgb += a * lcol[i].rgb / 255.0; }\n"
+" return acc; }\n"
+"float4 chan(int k, float4 vc, float3 P, float3 N) { int cc = lctl[2 * k], ac = lctl[2 * k + 1];\n"
+" float4 lit = float4((cc >> 6) & 1 ? vc.rgb : lamb[k].rgb, (ac >> 6) & 1 ? vc.a : lamb[k].a);\n"
+" lit = lights(cc, P, N, lit, false); lit = lights(ac, P, N, lit, true);\n"
+" float4 o = float4((cc & 1) ? vc.rgb : lmat[k].rgb, (ac & 1) ? vc.a : lmat[k].a);\n"
+" if (cc & 2) o.rgb *= saturate(lit.rgb); if (ac & 2) o.a *= saturate(lit.a); return o; }\n"
 "VO vs(VI v) { VO o; float w = v.p.w; float sx = v.p.x * vp0.x + vp0.z * w, sy = v.p.y * vp0.y + vp0.w * w;\n"
+" o.cd = float3(1, 1, 1); if (ind.w & 4) { o.cd.x = v.p.z + w * 1.000001 + 2e-6; o.cd.z = w - 1e-5; if (ind.w & 8) o.cd.y = 2e-6 - v.p.z; }\n"
 " o.p = float4(sx * (2.0 / 640.0) - w, w - sy * (2.0 / 528.0), (v.p.z * vp1.x + vp1.y * w) / 16777215.0, w);\n"
-" o.c0 = v.c0; o.c1 = v.c1; o.t0 = v.t0; o.t1 = v.t1; o.t2 = v.t2; o.t3 = v.t3; o.t4 = v.t4; o.t5 = v.t5; o.t6 = v.t6; o.t7 = v.t7; return o; }\n"
+" o.c0 = v.c0; o.c1 = v.c1;\n"
+" if (lsel.x != 0) { float3 P = tsel(v, lsel.y), N = tsel(v, lsel.z); if (lsel.w & 1) o.c0 = chan(0, v.c0, P, N); if (lsel.w & 2) o.c1 = chan(1, v.c1, P, N); }\n"
+" o.t0 = v.t0; o.t1 = v.t1; o.t2 = v.t2; o.t3 = v.t3; o.t4 = v.t4; o.t5 = v.t5; o.t6 = v.t6; o.t7 = v.t7; return o; }\n"
 "Texture2D T0:register(t0); Texture2D T1:register(t1); Texture2D T2:register(t2); Texture2D T3:register(t3); Texture2D T4:register(t4); Texture2D T5:register(t5); Texture2D T6:register(t6); Texture2D T7:register(t7);\n"
 "SamplerState S0:register(s0); SamplerState S1:register(s1); SamplerState S2:register(s2); SamplerState S3:register(s3); SamplerState S4:register(s4); SamplerState S5:register(s5); SamplerState S6:register(s6); SamplerState S7:register(s7);\n"
 "float4 tx(int m, float2 u, float2 a, float2 b) { u *= ts[m].xy; a *= ts[m].xy; b *= ts[m].xy; [branch] switch (m) {\n"
@@ -2814,7 +2903,7 @@ static ID3D11PixelShader *ps_draw, *ps_one, *ps_fill, *ps_copy, *ps_show;   /* p
 static ID3D11InputLayout *layout;
 static ID3D11Buffer *cb_draw, *cb_rest, *vb, *ib;
 static size_t vb_n, ib_n;
-static ID3D11RasterizerState *rast, *rast_box;
+static ID3D11RasterizerState *rast, *rast_box, *rast_cull[2];   /* rast_cull: backs, fronts turned away (with the box) */
 static ID3D11BlendState *blends[4096], *masks[16];
 static ID3D11DepthStencilState *depths[32];
 static ID3D11SamplerState *samplers[36], *soft;
@@ -3011,6 +3100,7 @@ int gpu_start(int scale, char *note, size_t n)
 #undef N
     ID3D10Blob_Release(v1); ID3D10Blob_Release(p1); ID3D10Blob_Release(v2); ID3D10Blob_Release(p2); ID3D10Blob_Release(p3); ID3D10Blob_Release(p4);
     if (!getenv("TFU2_NO_SPEC")) sp_comp = comp;           /* (TFU2_NO_SPEC=1: only the general programs, to compare) */
+    if (!getenv("TFU2_NO_FASTPS"))                        /* (TFU2_NO_FASTPS=1: no one-stage program either) */
     {                                                     /* (without it every draw takes ps_draw) */
         static const char one[] = "#define ONE 1\n";
         char *src = malloc(sizeof one + sizeof hlsl_draw);
@@ -3039,6 +3129,12 @@ int gpu_start(int scale, char *note, size_t n)
     if (FAILED(ID3D11Device_CreateRasterizerState(D, &rd, &rast))) return 0;
     rd.ScissorEnable = TRUE;
     if (FAILED(ID3D11Device_CreateRasterizerState(D, &rd, &rast_box))) return 0;
+    /* the chip's "back": its corners anticlockwise on the screen (gx_tri_front: area < 0) - the card's back with clockwise
+       in front (its picture is the right way up: see vs) */
+    rd.CullMode = D3D11_CULL_BACK;
+    if (FAILED(ID3D11Device_CreateRasterizerState(D, &rd, &rast_cull[0]))) return 0;
+    rd.CullMode = D3D11_CULL_FRONT;
+    if (FAILED(ID3D11Device_CreateRasterizerState(D, &rd, &rast_cull[1]))) return 0;
     float black[4] = {0, 0, 0, 0};
     ID3D11DeviceContext_ClearRenderTargetView(X, ec_r, black);
     ID3D11DeviceContext_ClearDepthStencilView(X, ez_d, D3D11_CLEAR_DEPTH, 0, 0);
@@ -3297,6 +3393,10 @@ void gpu_ready(void)
 void gpu_state(const GpuDraw *d, const GpuTex *tex, int blend, int depth, const int *box)
 {
     to_draw();
+    {
+        const int cu = d->ind[3] & 3;
+        ID3D11DeviceContext_RSSetState(X, cu == 1 ? rast_cull[0] : cu == 2 ? rast_cull[1] : rast_box);
+    }
     {
         static ID3D11PixelShader *now;
         ID3D11PixelShader *want = spec_get(d);
@@ -4531,10 +4631,11 @@ static const uint8_t *gx_tex_mem(uint32_t ph, uint32_t n, int *copied)
    only worked out (and handed to the helpers) again after a setting really changed. */
 static int gx_dirty = 1;
 static int gx_drop;                                       /* this picture will not be drawn: don't record it */
+static unsigned lt_ver = 1;                               /* goes up when a light or a colour channel's setting changes (gx_lt_get) */
 static void xf_write(uint32_t a, uint32_t v)
 {
-    if (a < 0x1000) xf_raw[a] = v;                        /* matrices and lights: read fresh for every vertex */
-    else if (a < 0x1100 && xf_reg[a - 0x1000] != v) { xf_reg[a - 0x1000] = v; gx_dirty = 1; }
+    if (a < 0x1000) { if (a >= 0x600 && a < 0x680 && xf_raw[a] != v) lt_ver++; xf_raw[a] = v; }   /* matrices and lights */
+    else if (a < 0x1100 && xf_reg[a - 0x1000] != v) { xf_reg[a - 0x1000] = v; gx_dirty = 1; lt_ver++; }
 }
 /* For the report: the texture matrices many draws share (30: the first one, 60: "no change", and the same for the
    second step). In one run in four every texture was a single colour: one of them was all 0. The last loads of each. */
@@ -4594,6 +4695,63 @@ static float gx_clamp1(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 /* The game's lights (up to 8, kept at 0x600 in the transform unit, 16 words each: colour, angle fade
    a0 a1 a2, distance fade k0 k1 k2, position, direction), added onto the ambient like the chip does.
    ctl: one channel's settings; alpha: 0 = add to red/green/blue, 1 = add to alpha. */
+/* The lights and colour-channel settings as numbers ready to use, worked out once when they change (they were read and
+   turned into numbers again for every point: a quarter of the chip thread's drawing time). The same sums as before. */
+typedef struct { float col[4], a[3], k[3], kn[3], pos[3], dir[3]; } GxLightF;
+static struct { unsigned ver; GxLightF l[8]; float mat[2][4], amb[2][4], P[6]; } gx_lt;
+static void gx_lt_get(void)
+{
+    if (gx_lt.ver == lt_ver) return;
+    for (int i = 0; i < 8; i++) {
+        const unsigned b = 0x600 + (unsigned)i * 16;
+        GxLightF *L = &gx_lt.l[i];
+        const uint32_t col = xf_raw[b + 3];
+        for (int c = 0; c < 3; c++) L->col[c] = (float)((col >> (24 - 8 * c)) & 255);
+        L->col[3] = (float)(col & 255);
+        for (int j = 0; j < 3; j++) { L->a[j] = xff(b + 4 + j); L->k[j] = xff(b + 7 + j); L->pos[j] = xff(b + 10 + j); L->dir[j] = xff(b + 13 + j); }
+        float k0 = L->k[0], k1 = L->k[1], k2 = L->k[2];
+        const float kl = sqrtf(k0 * k0 + k1 * k1 + k2 * k2);
+        if (kl > 0) { k0 /= kl; k1 /= kl; k2 /= kl; }
+        L->kn[0] = k0; L->kn[1] = k1; L->kn[2] = k2;
+    }
+    for (int k = 0; k < 2; k++) {
+        const uint32_t mat = xf_reg[0x0C + k], amb = xf_reg[0x0A + k];
+        for (int i = 0; i < 4; i++) { gx_lt.mat[k][i] = (float)((mat >> (24 - 8 * i)) & 255) / 255.f; gx_lt.amb[k][i] = (float)((amb >> (24 - 8 * i)) & 255) / 255.f; }
+    }
+    for (int i = 0; i < 6; i++) gx_lt.P[i] = f_of(xf_reg[0x20 + i]);
+    gx_lt.ver = lt_ver;
+}
+static void gx_lights_f(uint32_t ctl, const float *pos, const float *n, float *acc, int alpha)
+{
+    uint32_t mask = ((ctl >> 2) & 15) | ((ctl >> 7) & 0xF0);
+    if (!(ctl & 2) || !mask) return;
+    int dif = (ctl >> 7) & 3, att = (ctl >> 9) & 3;
+    for (int i = 0; i < 8; i++) {
+        if (!(mask >> i & 1)) continue;
+        const GxLightF *Lt = &gx_lt.l[i];
+        float L[3] = {Lt->pos[0] - pos[0], Lt->pos[1] - pos[1], Lt->pos[2] - pos[2]};
+        const float *D = Lt->dir;
+        float d2 = L[0] * L[0] + L[1] * L[1] + L[2] * L[2], d = sqrtf(d2), a = 1;
+        if (d > 0) { L[0] /= d; L[1] /= d; L[2] /= d; } else { L[0] = n[0]; L[1] = n[1]; L[2] = n[2]; }
+        float nl = L[0] * n[0] + L[1] * n[1] + L[2] * n[2];
+        if (att == 1) {                                   /* shiny highlight */
+            float h = nl >= 0 ? D[0] * n[0] + D[1] * n[1] + D[2] * n[2] : 0;
+            if (h < 0) h = 0;
+            const float *K = dif ? Lt->kn : Lt->k;
+            float top = Lt->a[0] + Lt->a[1] * h + Lt->a[2] * h * h, bot = K[0] + K[1] * h + K[2] * h * h;
+            a = top <= 0 || bot == 0 ? 0 : top / bot;
+        } else if (att == 3) {                            /* spot light with distance fade */
+            float c = L[0] * D[0] + L[1] * D[1] + L[2] * D[2];
+            if (c < 0) c = 0;
+            float top = Lt->a[0] + Lt->a[1] * c + Lt->a[2] * c * c, bot = Lt->k[0] + Lt->k[1] * d + Lt->k[2] * d2;
+            a = top <= 0 || bot == 0 ? 0 : top / bot;
+        }
+        if (dif == 1) a *= nl;
+        else if (dif == 2) a *= nl > 0 ? nl : 0;
+        if (alpha) acc[3] += a * Lt->col[3] / 255.f;
+        else for (int c2 = 0; c2 < 3; c2++) acc[c2] += a * Lt->col[c2] / 255.f;
+    }
+}
 static void gx_lights(uint32_t ctl, const float *pos, const float *n, float *acc, int alpha)
 {
     uint32_t mask = ((ctl >> 2) & 15) | ((ctl >> 7) & 0xF0);
@@ -4690,6 +4848,9 @@ static inline void gx_mixr_put(float *r, float a, float b)
     if (a < r[0]) r[0] = a; if (a > r[1]) r[1] = a;
     if (b < r[2]) r[2] = b; if (b > r[3]) r[3] = b;
 }
+static __thread int ct_on;                                /* the chip's own thread (gx_draw: shares big draws' points with helpers) */
+static volatile int gx_lit_on, gx_lit_ta, gx_lit_tb;      /* this draw is lit on the card (lit_pick; read by the point helpers too) */
+static __thread int gx_no_mix;                            /* (a decode helper: the report's texture ranges are left to the chip's thread) */
 static void gx_decode(const uint8_t *p, GxVert *v)
 {
     int pm = gx_pl.pm, tm[8];
@@ -4725,8 +4886,8 @@ static void gx_decode(const uint8_t *p, GxVert *v)
     float vx = xff(b) * pos[0] + xff(b + 1) * pos[1] + xff(b + 2) * pos[2] + xff(b + 3);
     float vy = xff(b + 4) * pos[0] + xff(b + 5) * pos[1] + xff(b + 6) * pos[2] + xff(b + 7);
     float vz = xff(b + 8) * pos[0] + xff(b + 9) * pos[1] + xff(b + 10) * pos[2] + xff(b + 11);
-    float P[6];
-    for (int i = 0; i < 6; i++) P[i] = f_of(xf_reg[0x20 + i]);
+    gx_lt_get();
+    const float *P = gx_lt.P;
     if (xf_reg[0x26] == 0) {                              /* perspective */
         v->p[0] = (P[0] * vx + P[1] * vz) * shape_more; v->p[1] = P[2] * vy + P[3] * vz;
         v->p[2] = P[4] * vz + P[5];      v->p[3] = -vz;
@@ -4743,15 +4904,18 @@ static void gx_decode(const uint8_t *p, GxVert *v)
         if (l > 0) { vn[0] /= l; vn[1] /= l; vn[2] /= l; }
     }
     float vpos[3] = {vx, vy, vz};
+    if (gx_lit_on) {                                      /* lit on the card (lit_pick): its raw colours, and its place and normal */
+        for (int k = 0; k < 2; k++) for (int i = 0; i < 4; i++) v->c[k][i] = vc[k][i];
+        for (int i = 0; i < 3; i++) { v->t[gx_lit_ta][i] = vpos[i]; v->t[gx_lit_tb][i] = vn[i]; }
+    } else
     for (int k = 0; k < 2; k++) {                         /* colour channels: material x (ambient + lights) */
         if (!gx_need_ras[k]) continue;
-        uint32_t cc = xf_reg[0x0E + k], ac = xf_reg[0x10 + k], mat = xf_reg[0x0C + k], amb = xf_reg[0x0A + k];
-        float mc[4] = {(float)(mat >> 24) / 255.f, (float)((mat >> 16) & 255) / 255.f, (float)((mat >> 8) & 255) / 255.f, (float)(mat & 255) / 255.f};
-        float am[4] = {(float)(amb >> 24) / 255.f, (float)((amb >> 16) & 255) / 255.f, (float)((amb >> 8) & 255) / 255.f, (float)(amb & 255) / 255.f};
+        uint32_t cc = xf_reg[0x0E + k], ac = xf_reg[0x10 + k];
+        const float *mc = gx_lt.mat[k], *am = gx_lt.amb[k];
         float lit[4];
         for (int i = 0; i < 4; i++) lit[i] = (((i < 3 ? cc : ac) >> 6) & 1) ? vc[k][i] : am[i];
-        gx_lights(cc, vpos, vn, lit, 0);
-        gx_lights(ac, vpos, vn, lit, 1);
+        gx_lights_f(cc, vpos, vn, lit, 0);
+        gx_lights_f(ac, vpos, vn, lit, 1);
         for (int i = 0; i < 3; i++) {
             float base = (cc & 1) ? vc[k][i] : mc[i];
             if (cc & 2) base *= gx_clamp1(lit[i]);
@@ -4788,7 +4952,7 @@ static void gx_decode(const uint8_t *p, GxVert *v)
             s = s2; u = u2; q = (g >> 1) & 1 ? q2 : 1;
         }
         v->t[t][0] = s; v->t[t][1] = u; v->t[t][2] = q;
-        if (gx_mix_at >= 0 && t < 4) {
+        if (gx_mix_at >= 0 && t < 4 && !gx_no_mix) {
             float *r = gx_mixr_cur[gx_mix_at][t];
             gx_mixr_put(r, in[0], in[1]);
             gx_mixr_put(r + 4, q != 0 ? s / q : s, q != 0 ? u / q : u);
@@ -5238,6 +5402,8 @@ typedef struct {
     float wd, ht, zr, xo, yo, fz, offx, offy;
     int eight, blade;                                     /* blade: a lightsaber is drawn (see saber_tint); 8 pixels at once: yes/no (not for the compare modes) */
     int fast, sf0, sf1, df0, df1;                         /* fast lane: yes/no; blend factors as f0 + f1 * source alpha */
+    int persp, farcut;                                    /* a 3D (perspective) draw; the farthest distance cuts too (see gx_tri) */
+    struct { int on, ta, tb, ctl[4], ras; float mat[2][4], amb[2][4], col[8][4], a[8][4], k[8][4], kn[8][4], pos[8][4], dir[8][4]; } lc;   /* lit_pick */
 } GxState;
 static _Thread_local GxState G;
 
@@ -5248,6 +5414,7 @@ static void gx_setup(void)
     int tex_done[8] = {0};
     G.nst = (int)((gen >> 10) & 15) + 1;
     G.cull = (int)(gen >> 14) & 3;                        /* 1 = leave out backs, 2 = fronts, 3 = all */
+    G.persp = xf_reg[0x26] == 0; G.farcut = !(xf_reg[5] & 1);
     memset(G.coord_used, 0, sizeof G.coord_used);
     G.need_ras[0] = G.need_ras[1] = 0;
     for (int s = 0; s < G.nst; s++) {
@@ -6039,6 +6206,7 @@ typedef struct {
     GxCopy *cp; int ncp, ccp;
     uint8_t *pool; size_t npool, cpool;
     int sx, sy, sw, sh;
+    int raw;                                              /* triangles left for the card to cut and turn away (gx_tri_card): the processor can't draw it */
 } GxFrame;
 static GxFrame gx_fr[3];                                  /* one is being recorded, one may wait, one is being drawn */
 static int gx_rec, gx_busy, gx_left, gx_ren;
@@ -6150,7 +6318,7 @@ static void gx_frame_reset(GxFrame *f, int keep_tables)  /* a dropped picture st
 {
     int k = 0;
     if (keep_tables) for (int j = 0; j < f->nj; j++) if (f->job[j].kind == 4) f->job[k++] = f->job[j];
-    f->nj = k; f->nst = 0; f->ntri = 0; f->nv = 0; f->nclr = 0; f->ncp = 0;
+    f->nj = k; f->nst = 0; f->ntri = 0; f->nv = 0; f->nclr = 0; f->ncp = 0; f->raw = 0;
     gx_dirty = 1;                                         /* the new picture needs its first set-up */
     if (!keep_tables) { f->ntl = 0; f->npool = 0; }
 }
@@ -6355,6 +6523,13 @@ static int gx_next[GX_PARTS];                             /* the next free slice
 static int gx_equal;                                      /* (for tests) 1: equal shares, as before */
 static void gx_run_frame(const GxFrame *f)
 {
+    if (f->raw) {                                         /* (made for the card, which just stopped: only its colour tables) */
+        for (int j = 0; j < f->nj; j++) if (f->job[j].kind == 4) {
+            const GxTlut *t = &f->tl[f->job[j].idx];
+            if (t->dst + t->n <= sizeof tmem) memcpy(tmem_cur + t->dst, f->pool + t->off, t->n);
+        }
+        return;
+    }
     gx_have = NULL;                                       /* (the list of set-ups is used again for every picture) */
     if (gx_band_n <= 1 || f->ntl || f->ncp >= GX_PARTS || gx_equal) {   /* colour tables must be loaded in order: equal shares */
         gx_run_jobs(f, 0, f->nj, NULL);
@@ -6581,7 +6756,17 @@ static void gpu_apply(const GxState *g)                   /* a recorded set-up, 
     }
     /* a pixel that blending leaves as it was (alpha 0 with source-alpha blending, or nothing at all when adding) is not
        drawn: the same picture, much less for the card where sparks and smoke pile up (no depth written, no fixed alpha) */
-    if (g->blend == 1 && !g->bsub && g->const_alpha < 0 && !(g->zon && g->zupd))
+    d.ind[3] = (g->cull & 3) | (g->persp ? 4 : 0) | (g->farcut ? 8 : 0);   /* the card turns away (cull) and cuts 3D (see gx_tri_card) */
+    d.lsel[0] = g->lc.on; d.lsel[1] = g->lc.ta; d.lsel[2] = g->lc.tb; d.lsel[3] = g->lc.ras;   /* lit on the card (lit_pick) */
+    if (g->lc.on) {
+        memcpy(d.lctl, g->lc.ctl, sizeof d.lctl);
+        memcpy(d.lmat, g->lc.mat, sizeof d.lmat); memcpy(d.lamb, g->lc.amb, sizeof d.lamb); memcpy(d.lcol, g->lc.col, sizeof d.lcol);
+        memcpy(d.la, g->lc.a, sizeof d.la); memcpy(d.lk, g->lc.k, sizeof d.lk); memcpy(d.lkn, g->lc.kn, sizeof d.lkn);
+        memcpy(d.lpos, g->lc.pos, sizeof d.lpos); memcpy(d.ldir, g->lc.dir, sizeof d.ldir);
+    }
+    static int skip_off = -1;
+    if (skip_off < 0) skip_off = getenv("TFU2_NO_FASTPS") != NULL;   /* (TFU2_NO_FASTPS=1: every pixel drawn, to compare) */
+    if (!skip_off && g->blend == 1 && !g->bsub && g->const_alpha < 0 && !(g->zon && g->zupd))
         d.ind[2] = g->sfac == 4 && (g->dfac == 1 || g->dfac == 5) ? 1 : g->sfac == 1 && g->dfac == 1 ? 2 : 0;
     int box[4] = {g->x0, g->y0, g->x1, g->y1};
     gpu_state(&d, tx, g->blend | (g->blend && g->bsub) << 1 | g->cupd << 2 | g->aupd << 3 | g->dst_alpha << 4 | (g->const_alpha >= 0) << 5 | g->sfac << 6 | g->dfac << 9,
@@ -6963,6 +7148,38 @@ static void gx_tri(const GxVert *a, const GxVert *b, const GxVert *c)
     for (int k = 1; k + 1 < np; k++) gx_tri_front(&poly[0], &poly[k], &poly[k + 1]);
 }
 
+/* A 3D triangle for the card: it cuts at the nearest and farthest distance itself (its clip distances, the same limits as
+   gx_side) and turns away backs and fronts itself (by the set-up's cull) - the processor's part of each triangle (cutting,
+   its corners on the screen, turning away, the box it covers) was two fifths of the chip thread's drawing time. Thin ones
+   are still left out as before where the processor would (3D scenery that isn't a character, see gx_fine_now). */
+static void gx_tri_card(const GxVert *a, const GxVert *b, const GxVert *c)
+{
+    if (G.cull == 3) return;
+    if (!gx_fine_now) {
+        const GxVert *in[3] = {a, b, c};
+        float x[3], y[3];
+        for (int i = 0; i < 3; i++) {
+            if (!(in[i]->p[3] > 1e-5f)) { gx_tri(a, b, c); return; }   /* (behind the camera: cut as before) */
+            const float iw = 1.0f / in[i]->p[3];
+            x[i] = in[i]->p[0] * iw * G.wd + G.xo - G.offx;
+            y[i] = in[i]->p[1] * iw * G.ht + G.yo - G.offy;
+        }
+        const float fx0 = fminf(x[0], fminf(x[1], x[2])), fx1 = fmaxf(x[0], fmaxf(x[1], x[2]));
+        const float fy0 = fminf(y[0], fminf(y[1], y[2])), fy1 = fmaxf(y[0], fmaxf(y[1], y[2]));
+        if ((fx1 - fx0 < 1 || fy1 - fy0 < 1) && (floorf(fx1 - 0.499f) < ceilf(fx0 - 0.501f) || floorf(fy1 - 0.499f) < ceilf(fy0 - 0.501f))) { gx_tris++; shape_tris[shape_now]++; return; }
+    }
+    gx_tris++;
+    shape_tris[shape_now]++;
+    GxFrame *f = &gx_fr[gx_rec];
+    f->raw = 1;
+    if (a->kept && b->kept && c->kept && f->ntri < f->ctri && f->nj < f->cj) {   /* (room made for the whole draw: gx_draw) */
+        f->tri[f->ntri][0] = a; f->tri[f->ntri][1] = b; f->tri[f->ntri][2] = c;
+        GxJob *j = &f->job[f->nj++];
+        j->kind = 2; j->idx = f->ntri++; j->y0 = (short)G.y0; j->y1 = (short)G.y1;
+        return;
+    }
+    gx_rec_tri(a, b, c, G.y0, G.y1);
+}
 /* Lines and points: the chip draws them as thin rectangles, a set number of pixels wide.
    A line that is more across than up gets its width up and down, otherwise left and right. */
 static void gx_quad_px(const GxVert *a, const GxVert *b, float ax, float ay, float bx, float by)
@@ -7116,7 +7333,22 @@ static void scr_vert(const GxVert *v, int first, int last)   /* a picture's corn
     if (last) { if (!front) scr_box = (ScrBox){9, 9, -9, -9}; scr_add(h); }
 }
 typedef struct { uint64_t key[2]; uint32_t when; const GxVert *v; } GxSeen;
-static GxSeen gx_vc[256];
+/* 4096 places (was 256): a big model's points come back far apart within one draw (its strips share them), and with too
+   few places they had been pushed out by then - a third of the points of big draws were worked out again */
+#define GX_VC_BITS 12
+static GxSeen gx_vc[1 << GX_VC_BITS];
+/* a point's bytes (up to 16) as the key: two 8-byte reads where 16 bytes are left in the draw, the rest cleared - the same
+   numbers memcpy gave (it was called for every point: its length isn't fixed) */
+static inline void gx_vkey(const uint8_t *p, unsigned vs, size_t left, uint64_t k[2])
+{
+    if (left >= 16) {
+        uint64_t a, b; memcpy(&a, p, 8); memcpy(&b, p + 8, 8);
+        if (vs >= 16) { k[0] = a; k[1] = b; }
+        else if (vs > 8) { k[0] = a; k[1] = b & ((1ull << (8 * (vs - 8))) - 1); }
+        else { k[0] = vs == 8 ? a : a & ((1ull << (8 * vs)) - 1); k[1] = 0; }
+    } else { k[0] = k[1] = 0; memcpy(k, p, vs); }
+}
+#define GX_VC_AT(k) (&gx_vc[((k)[0] * 0x9E3779B97F4A7C15ull ^ (k)[1] * 0xC2B2AE3D27D4EB4Full) >> (64 - GX_VC_BITS)])
 static unsigned long long gx_vc_hits;
 #define TFU2_PAD 1                                        /* TFU2's own plain controller layout (no motion); 0 = the Lightsaber Duels one */
 /* Characters on the screen, for aiming (Mind Trick at the nearest enemy): every skinned draw (its points carry a
@@ -7341,6 +7573,113 @@ static volatile int ptr_ring_hide;                         /* the launcher's poi
                                                               pointer ring (a flat 64 x 64 picture drawn with depth, the blue ring it puts
                                                               where the Remote points) is left out */
 static unsigned long long ptr_rings_hidden;
+/* Helpers for the points of a big draw: each point is worked out from the same settings, alone, so the new points of a
+   draw (those not already seen) are shared out between the chip's thread and these, 64 at a time; the triangles are then
+   put together in order as before. The same points, worked out by more cores. (TFU2_ONE_DECODE=1: the chip's thread alone.) */
+typedef struct { const uint8_t *src; GxVert *dst; } DecJob;
+static DecJob *dec_job; static unsigned dec_cap;
+static volatile uint64_t dec_tk;                          /* the next 64 to take: how many there are this round (high half), where (low half) */
+static volatile unsigned dec_done, dec_gen;              /* done this round; the round's number */
+static int dec_helpers;                                   /* 0: none (few cores, or switched off) */
+static volatile int dec_sleep[4];
+static void *dec_bell[4];
+static void dec_work(void)
+{
+    for (;;) {
+        /* (a ticket brings its round's count along: a helper held up right after taking one can't mix it with a later round's) */
+        const uint64_t t = __atomic_fetch_add(&dec_tk, 64u, __ATOMIC_ACQ_REL);
+        const unsigned a = (unsigned)t, n = (unsigned)(t >> 32);
+        if (a >= n) return;
+        const unsigned b = a + 64u < n ? a + 64u : n;
+        for (unsigned i = a; i < b; i++) gx_decode(dec_job[i].src, dec_job[i].dst);
+        __atomic_fetch_add(&dec_done, b - a, __ATOMIC_ACQ_REL);
+    }
+}
+static unsigned long __stdcall dec_thread(void *arg)
+{
+    const int me = (int)(intptr_t)arg;
+    thr_name = "a point helper"; thr_sign_in(THR_UNPACK);
+    gx_no_mix = 1;
+    unsigned seen = 0;
+    for (;;) {
+        int i = 0;
+        while (__atomic_load_n(&dec_gen, __ATOMIC_ACQUIRE) == seen) {
+            if (++i < 4000) { __builtin_ia32_pause(); continue; }
+            __atomic_store_n(&dec_sleep[me], 1, __ATOMIC_SEQ_CST);
+            if (__atomic_load_n(&dec_gen, __ATOMIC_SEQ_CST) == seen) WaitForSingleObject(dec_bell[me], 2);
+            __atomic_store_n(&dec_sleep[me], 0, __ATOMIC_SEQ_CST);
+            i = 0;
+        }
+        seen = __atomic_load_n(&dec_gen, __ATOMIC_ACQUIRE);
+        dec_work();
+    }
+    return 0;
+}
+static void dec_init(void)
+{
+    if (getenv("TFU2_ONE_DECODE")) return;
+    const unsigned long cores = GetActiveProcessorCount(0xFFFF);
+    int k = cores >= 8 ? 3 : cores >= 6 ? 2 : cores >= 4 ? 1 : 0;
+    for (int i = 0; i < k; i++) {
+        if (!(dec_bell[i] = CreateEventA(NULL, 0, 0, NULL))) break;
+        if (!CreateThread(NULL, 0, dec_thread, (void *)(intptr_t)i, 0, NULL)) break;
+        dec_helpers = i + 1;
+    }
+}
+static void dec_run(unsigned n)                           /* dec_job[0..n): worked out by everyone, back when all are done */
+{
+    const unsigned g = dec_gen + 1u;
+    __atomic_store_n(&dec_done, 0, __ATOMIC_RELAXED);
+    __atomic_store_n(&dec_tk, (uint64_t)n << 32, __ATOMIC_SEQ_CST);
+    __atomic_store_n(&dec_gen, g, __ATOMIC_SEQ_CST);
+    for (int i = 0; i < dec_helpers; i++) if (__atomic_load_n(&dec_sleep[i], __ATOMIC_SEQ_CST)) SetEvent(dec_bell[i]);
+    dec_work();
+    while (__atomic_load_n(&dec_done, __ATOMIC_ACQUIRE) < n) __builtin_ia32_pause();
+}
+/* Lighting on the card: a draw lit by the game's lights (most of the points worked out: 3 lights each) has its colours
+   worked out on the card instead - each point brings its raw colours, and its place and normal in view space in two texture
+   places the draw doesn't use. Only with the card drawing (the processor still lights for itself), and not for what is
+   looked at on the way (the screen notes, the picture written for F2). The settings go with the set-up (G.lc), so a
+   change of lights makes a new one. 1: G.lc changed. (TFU2_CPU_LIGHT=1: the processor lights everything, to compare.) */
+static int lit_pick(void)
+{
+    static int off = -1;
+    if (off < 0) off = getenv("TFU2_CPU_LIGHT") != NULL;
+    static unsigned was_ver; static int was_card = -1;
+    const int card = !off && gx_nw && gpu_want && __atomic_load_n(&gpu_have, __ATOMIC_ACQUIRE) && !(scr_on && scr_used < SCR_N / 2) && bar_state != 2;
+    if (!gx_dirty && was_ver == lt_ver && was_card == card) return 0;   /* (nothing it depends on changed) */
+    was_ver = lt_ver; was_card = card;
+    __typeof__(G.lc) n;
+    memset(&n, 0, sizeof n);
+    if (card) {
+        int used = 0, ras = 0;
+        for (int k = 0; k < 2; k++) {
+            if (!gx_need_ras[k]) continue;
+            ras |= 1 << k;
+            for (int j = 0; j < 2; j++) {
+                const uint32_t c = xf_reg[0x0E + k + 2 * j];
+                if ((c & 2) && (((c >> 2) & 15) | ((c >> 7) & 0xF0))) used = 1;
+            }
+        }
+        int ta = -1, tb = -1;
+        for (int t = 0; t < 8; t++) if (!gx_need_tc[t]) { if (ta < 0) ta = t; else if (tb < 0) tb = t; }
+        if (used && tb >= 0) {
+            gx_lt_get();
+            n.on = 1; n.ta = ta; n.tb = tb; n.ras = ras;
+            for (int k = 0; k < 2; k++) { n.ctl[2 * k] = (int)xf_reg[0x0E + k]; n.ctl[2 * k + 1] = (int)xf_reg[0x10 + k]; }
+            memcpy(n.mat, gx_lt.mat, sizeof n.mat); memcpy(n.amb, gx_lt.amb, sizeof n.amb);
+            for (int i = 0; i < 8; i++) {
+                const GxLightF *L = &gx_lt.l[i];
+                memcpy(n.col[i], L->col, sizeof n.col[i]);
+                for (int j = 0; j < 3; j++) { n.a[i][j] = L->a[j]; n.k[i][j] = L->k[j]; n.kn[i][j] = L->kn[j]; n.pos[i][j] = L->pos[j]; n.dir[i][j] = L->dir[j]; }
+            }
+        }
+    }
+    gx_lit_on = n.on; gx_lit_ta = n.ta; gx_lit_tb = n.tb;
+    if (!memcmp(&n, &G.lc, sizeof n)) return 0;
+    G.lc = n;
+    return 1;
+}
 static void gx_draw(uint8_t op, const uint8_t *p, unsigned n)
 {
     int f = op & 7, type = (op >> 3) & 7;               /* quads, quads, triangles, strip, fan, lines, line strip, points */
@@ -7349,8 +7688,15 @@ static void gx_draw(uint8_t op, const uint8_t *p, unsigned n)
     uint64_t t0 = gx_nw ? 0 : host_us();
     if (gx_dirty) {
         gx_setup();
+        lit_pick();
         if (gx_nw) gx_rec_state();
         gx_dirty = 0;
+    } else if (lit_pick() && gx_nw) gx_rec_state();      /* (the lights changed: lit on the card, a new set-up) */
+    if (G.lc.on) gx_fr[gx_rec].raw = 1;                   /* (the processor can't draw this picture: its colours aren't lit) */
+    if (gx_nw && type >= 5 && G.cull && G.cull != 3) {
+        /* lines and points are never turned away (gx_quad_px) - and the card now turns away by the set-up's cull: their
+           rectangles get a set-up without it (the next draw makes its own again) */
+        G.cull = 0; gx_rec_state(); gx_dirty = 1;
     }
     if (ptr_ring_hide && TFU2_PAD && xf_reg[0x26] == 1 && G.blend && G.tex[0].fmt == 6 && G.tex[0].w == 64 && G.tex[0].h == 64 && !G.tex[0].copied) {
         /* anything of this kind - the pointer's ring (a quad drawn with depth), the ring and cursor a grip shows (two triangles
@@ -7414,7 +7760,10 @@ static void gx_draw(uint8_t op, const uint8_t *p, unsigned n)
     const int skinned = TFU2_PAD && (vlo == 0x1400u || vlo == 0x1E00u) && xf_reg[0x26] == 0 && type <= 4 && n >= 12;
     /* Thin triangles drawn finer (faces had see-through lines): TFU2 only for characters (their point format, in 3D),
        so nothing flat - the health bar and the rest of the HUD, even when drawn with a 3D projection - is touched. */
-    gx_fine_now = xf_reg[0x26] == 0 && (!TFU2_PAD || vlo == 0x1400u || vlo == 0x1E00u);
+    /* And for the scenery - 3D that writes depth (nothing of the HUD does): a triangle too thin for any of the Wii's 640 x 480
+       pixels still covers some of the card's. Left out, what lies behind showed through as a bright strip that came and went
+       with the camera's height: the crowd's hologram through the ledge of a pillar in the Gorog's arena, the foot of its walls. */
+    gx_fine_now = xf_reg[0x26] == 0 && (!TFU2_PAD || vlo == 0x1400u || vlo == 0x1E00u || (G.zon && G.zupd && vlo != 0x2200u && type <= 4));
     const int dlook = 0;   /* (was: every 3D draw noted for the report, to learn which are characters: done) */
     float bx0 = 1e9f, by0 = 1e9f, bx1 = -1e9f, by1 = -1e9f, bvx = 0, bvy = 0, bvz = 0, bsx = 0, bsy = 0;
     int bn = 0;
@@ -7453,14 +7802,56 @@ static void gx_draw(uint8_t op, const uint8_t *p, unsigned n)
             }
         }
     }
+    /* 3D triangles for the card: it cuts and turns them away itself (gx_tri_card). Not for what is changed or looked at on
+       the way (the HUD's bar caps, the picture being written for F2, the screen notes), nor with the card switched off
+       (TFU2_CPU_CUT=1: the old way, to compare). */
+    static int card_cut_off = -1;
+    if (card_cut_off < 0) card_cut_off = getenv("TFU2_CPU_CUT") != NULL;
+    const int card_cuts = !card_cut_off && gx_nw && gpu_want && __atomic_load_n(&gpu_have, __ATOMIC_ACQUIRE) && G.persp && type <= 4 && !cap_fix && !scr_look && !bar_all && !dlook;
+    if (card_cuts) {                                      /* room for all of this draw's triangles at once (gx_tri_card) */
+        fr->tri = gx_grow(fr->tri, &fr->ctri, fr->ntri + (int)n, sizeof *fr->tri);
+        fr->job = gx_grow(fr->job, &fr->cj, fr->nj + (int)n, sizeof *fr->job);
+    }
+    /* a big draw with helpers: first every point found (seen already) or given its place (new), then the new ones worked out
+       together (dec_run), then the loop below as before, with every point at hand */
+    static __thread const GxVert **pre; static __thread unsigned pre_cap;
+    int pre_on = 0;
+    if (dec_helpers && gx_nw && ct_on && n >= 256 && !cap_fix) {
+        if (pre_cap < n) { free(pre); pre_cap = n + 1024; pre = malloc(pre_cap * sizeof *pre); if (!pre) pre_cap = 0; }
+        if (dec_cap < n) { free(dec_job); dec_cap = n + 1024; dec_job = malloc(dec_cap * sizeof *dec_job); if (!dec_job) dec_cap = 0; }
+        if (pre && dec_job && pre_cap >= n && dec_cap >= n) {
+            unsigned nd = 0;
+            const uint8_t *pp = p;
+            for (unsigned i = 0; i < n; i++, pp += vs) {
+                GxSeen *c = NULL;
+                if (vs <= 16) {
+                    uint64_t k[2];
+                    gx_vkey(pp, vs, (size_t)(n - i) * vs, k);
+                    c = GX_VC_AT(k);
+                    if (c->when == gx_vc_new && c->key[0] == k[0] && c->key[1] == k[1]) { pre[i] = c->v; gx_vc_hits++; continue; }
+                    c->key[0] = k[0]; c->key[1] = k[1]; c->when = gx_vc_new;
+                }
+                GxVert *w = gx_vnew(fr);
+                w->kept = fr->nv;
+                dec_job[nd].src = pp; dec_job[nd].dst = w; nd++;
+                pre[i] = w;
+                if (c) c->v = w;
+            }
+            gx_lt_get();                                  /* (worked out before the helpers read it) */
+            if (nd >= 128) dec_run(nd);
+            else for (unsigned i = 0; i < nd; i++) gx_decode(dec_job[i].src, dec_job[i].dst);
+            pre_on = 1;
+        }
+    }
     for (unsigned i = 0; i < n; i++, p += vs) {
+        if (pre_on) { v = pre[i]; goto have; }
         /* neighbouring strips share many points: the same bytes (with nothing else changed in
            between) give the same point */
         GxSeen *c = NULL;
         if (vs <= 16) {
-            uint64_t k[2] = {0, 0};
-            memcpy(k, p, vs);
-            c = &gx_vc[(k[0] * 0x9E3779B97F4A7C15ull ^ k[1] * 0xC2B2AE3D27D4EB4Full) >> 56];
+            uint64_t k[2];
+            gx_vkey(p, vs, (size_t)(n - i) * vs, k);
+            c = GX_VC_AT(k);
             if (c->when == gx_vc_new && c->key[0] == k[0] && c->key[1] == k[1]) { v = c->v; gx_vc_hits++; goto have; }
             c->key[0] = k[0]; c->key[1] = k[1]; c->when = gx_vc_new;
         }
@@ -7483,13 +7874,15 @@ static void gx_draw(uint8_t op, const uint8_t *p, unsigned n)
             bvx += v->p[0]; bvy += v->p[1]; bvz += v->p[3]; bsx += sx; bsy += sy; bn++;
         }
         if (scr_look) { if (type < 2) scr_vert(v, (i & 3) == 0, (i & 3) == 3); else scr_vert(v, i == 0, i == n - 1); }
+        #define TRI(a_, b_, c_) (card_cuts ? gx_tri_card(a_, b_, c_) : gx_tri(a_, b_, c_))
         switch (type) {
-        case 0: case 1: q[i & 3] = v; if ((i & 3) == 3) { gx_tri(q[0], q[1], q[2]); gx_tri(q[0], q[2], q[3]); } break;
-        case 2: q[i % 3] = v; if (i % 3 == 2) gx_tri(q[0], q[1], q[2]); break;
+        case 0: case 1: q[i & 3] = v; if ((i & 3) == 3) { TRI(q[0], q[1], q[2]); TRI(q[0], q[2], q[3]); } break;
+        case 2: q[i % 3] = v; if (i % 3 == 2) TRI(q[0], q[1], q[2]); break;
         case 3:                                           /* every second one runs the other way round */
-            if (i >= 2) { if (i & 1) gx_tri(q[1], q[0], v); else gx_tri(q[0], q[1], v); q[0] = q[1]; q[1] = v; } else q[i] = v;
+            if (i >= 2) { if (i & 1) TRI(q[1], q[0], v); else TRI(q[0], q[1], v); q[0] = q[1]; q[1] = v; } else q[i] = v;
             break;
-        case 4: if (i >= 2) gx_tri(q[0], q[1], v); if (i == 0) q[0] = v; else q[1] = v; break;
+        case 4: if (i >= 2) TRI(q[0], q[1], v); if (i == 0) q[0] = v; else q[1] = v; break;
+        #undef TRI
         case 5: if (i & 1) gx_line(q[0], v); else q[0] = v; break;
         case 6: if (i) gx_line(q[0], v); q[0] = v; break;
         default: gx_point(v); break;
@@ -7738,8 +8131,11 @@ static void gx_feed(const uint8_t *b, size_t k)
    Games watch how far it has read: a "breakpoint" interrupt says it reached
    a point, watermark interrupts say the ring is nearly full or nearly empty. */
 static uint32_t pi_fifo_base, pi_fifo_end, pi_fifo_wptr;
-static uint8_t wgp[32 + 8];                              /* (+8: a write may reach past the 32) */
-static unsigned wgp_n;
+uint8_t rt_wgp[32 + 8];                                   /* (+8: a write may reach past the 32) */
+unsigned rt_wgp_n;
+int rt_pipe_on;                                           /* the pipe has a ring (pi_fifo_end > pi_fifo_base): MEM_WRITE fills it itself */
+#define wgp rt_wgp
+#define wgp_n rt_wgp_n
 static uint16_t cp_ctrl;
 static uint32_t cp_base, cp_end, cp_himark, cp_lomark, cp_dist, cp_wptr, cp_rptr, cp_bp;
 static int cp_bp_hit;
@@ -7821,6 +8217,7 @@ static unsigned long __stdcall chip_thread(void *arg)
     { uint64_t hi; __asm__ volatile("movq %%gs:8, %0" : "=r"(hi)); frz_chip_hi = hi; frz_chip = OpenThread(0x4A, 0, GetCurrentThreadId()); }
     (void)arg;
     SetThreadPriority(GetCurrentThread(), 1);             /* before the drawing helpers: they wait for its work */
+    ct_on = 1;                                            /* (gx_draw: the big draws' points shared with helpers) */
     for (;;) {
         if (gxk_late && cp_blocks < 200 && cp_ready()) Sleep(60);   /* test: the chip wakes up late at the start */
         __atomic_store_n(&chip_busy, 1, __ATOMIC_SEQ_CST);
@@ -7847,6 +8244,7 @@ static void chip_init(void)
     if (!gx_nw || !(chip_bell = CreateEventA(NULL, 0, 0, NULL))) return;   /* only together with the drawing helpers */
     chip_on = 1;
     if (!CreateThread(NULL, 0, chip_thread, NULL, 0, NULL)) chip_on = 0;
+    if (chip_on) dec_init();
 }
 
 /* The graphics chip reads what is waiting, 32 bytes at a time (without a thread of its own). */
@@ -7906,6 +8304,13 @@ static inline void pipe_put(uint32_t v, int bits)
     if (!pipe_reg) pipe_reg = hw_reg(0xCC008000u);
     pipe_reg->writes++;
     if (wgp_n >= 32) pipe_block();
+}
+void rt_pipe_full(void)                                   /* MEM_WRITE filled the pipe's 32 bytes */
+{
+    gx_fifo_bytes += 32;
+    if (!pipe_reg) pipe_reg = hw_reg(0xCC008000u);
+    pipe_reg->writes += 8;                                /* (counted by blocks now: about) */
+    pipe_block();
 }
 static void gx_push(uint32_t v, int bits)
 {
@@ -7972,6 +8377,15 @@ static void cp_write16(uint32_t off, uint32_t val)
 {
     val &= 0xFFFFu;
     if (off == 2) {
+        /* only its interrupt switches changed (overflow, underflow, breakpoint interrupt - the game flips them some 20 000
+           times a second at high frame rates, around the ring's high and low marks): the chip's reading isn't touched, so
+           it needn't stop first (it waited for the chip's current piece each time: a tenth of the game thread) */
+        if (!((cp_ctrl ^ val) & 0x13u)) {
+            __atomic_store_n(&cp_ctrl, (uint16_t)val, __ATOMIC_SEQ_CST);
+            if (val & 1) { cp_live = val; cp_live_base = cp_base; cp_live_end = cp_end; }
+            cp_run();
+            return;
+        }
         chip_quiet();
         cp_ctrl = (uint16_t)val;
         if (val & 1) { cp_live = val; cp_live_base = cp_base; cp_live_end = cp_end; }
@@ -12387,8 +12801,8 @@ static void input_help(void)
            "  that isn't translated yet, it closes, the launcher translates and builds it, and starts the game again.\n"
            "  When a newer version is waiting and nobody has pressed anything for 15 minutes, the same happens.\n"
            "  So it is normal that the window closes and comes back. Just leave the launcher open.\n\n"
-           "For testing, everything the game lets you earn is unlocked (characters, arenas, costumes, crystals, cheats).\n"
-           "  To play with only what you have earned, write off in DATA/native_unlock.txt.\n\n");
+           "Costumes, crystals, levels, multiplayer characters and more can be opened without earning them:\n"
+           "  in the launcher, Settings, Cheats. All off unless you choose them.\n\n");
     fflush(stdout);
 }
 /* Your own presses, for the report: which button, and how much new game code ran afterwards
@@ -12478,6 +12892,7 @@ static volatile uint64_t pw_fake_until;
 static volatile uint64_t tfu2_aim_until;
 static unsigned long long mt_aims, mt_confirms;           /* Mind Trick: first presses (aim), second presses (Left) */
                   /* the pointer is on the screen (middle) until then: Mind Trick aims with it */
+static unsigned long spd_game_id;                         /* the game thread's id (spd_watch) */
 static volatile uint64_t qte_live_until;                  /* a quick-time sequence is running until then (its prompt or its ticks seen) */
 static volatile uint32_t qte_hud_cond;                    /* the motion the HUD last asked for (6 up, 7 down, 8 left, 9 right, 10 thrust) */
 static volatile uint64_t qte_hud_at;
@@ -12709,7 +13124,7 @@ static uint8_t lock_pad[16];                              /* (defined below: the
    character), whether a controller counted as in use, and the controller and Wii side just then. */
 static struct { double t; uint32_t slot; uint8_t owns, refused; uint16_t pad, wb; int16_t lx, ly; } pyes[48];
 static unsigned pyes_n;
-static volatile uint64_t pw_rep_until;
+static volatile uint64_t pw_rep_until;                    /* a Repulse asked for (LT + B): tried until then (rt_repulse) */
 static volatile uint64_t pw_st_until;                     /* a Saber Throw (LT + X) is running until then */                    /* a Repulse (LT + B) is running until then: its shake may pass Push's check */
 void rt_gate_probe(CPUContext *ctx, uint32_t lr, uint32_t who, int gate)
 {
@@ -12751,7 +13166,7 @@ void rt_leaf_gate(CPUContext *ctx, uint32_t lr, uint32_t slot, int power)
     if (i < 32) { lg[i].asks++; if (ctx->r[3]) lg[i].yes++; }
     if (slot != 0 || (!forced && !owns)) return;
     if (forced) { if (!ctx->r[3]) { ctx->r[3] = 1; if (i < 32) lg[i].forced++; } return; }
-    if (ctx->r[3] && !(power == 0 && tb_now() < pw_rep_until)) { ctx->r[3] = 0; if (i < 32) lg[i].refused++; }   /* (Repulse may shake) */
+    if (ctx->r[3]) { ctx->r[3] = 0; if (i < 32) lg[i].refused++; }
 }
 /* Every call through a method table into 800B0000-800B1FFF (the input manager's checks): by method and caller,
    how often and how often it answered 1; and the last times an answer turned from 0 to 1 (a gesture seen). */
@@ -13150,7 +13565,12 @@ void rt_cam_pos(CPUContext *ctx)
         const float along = vx * sy_ + vz * cy_, side = fabsf(vx * cy_ - vz * sy_);
         const float line_y = cp > 0.05f ? py - sinf(pitch) / cp * along : py;
         const int follows = along > 2.f && along < 40.f && side < 2.5f && line_y > fy - 2.f && line_y < fy + 10.f;
-        const int cin = cin_seen && now - cin_seen < 60750000u / 4;
+        /* The game's camera says so itself when it is on a scripted shot (SwiftCamera +AE4, its mode now: 4 following him, 7
+           fixed to something by a script - every quick-time event's shots - 3 looking at something, 10 the like). Told only by
+           how the shot looks, a long quick-time event (KAM2_QTE40, 19 s with no prompt up) had shots enough like following
+           him that ours cut in for a moment: the camera skipped. */
+        const uint32_t sw = MEM_READ32(0x807059F8u), mode = qte_addr_ok(sw) ? MEM_READ32(sw + 0xAE4u) : 0;
+        const int cin = (cin_seen && now - cin_seen < 60750000u / 4) || mode == 7 || mode == 3 || mode == 10;
         if (!follows || cin) { follow_since = 0; scripted = 1; }
         else if (!follow_since) follow_since = now;
         if (scripted && follow_since && now - follow_since > 60750000u / 3) {
@@ -13320,6 +13740,8 @@ static int fps_above_30(void) { const uint32_t w = MEM_READ32(0x807086A8u); floa
 typedef struct { uint32_t key; int mod; uint64_t t_new; float last_a, last_d, this_d; uint8_t prev[20], cur[20], mid[20]; } CinElem;
 static CinElem ce[96];
 static float ce_frac;                                     /* how far into the cutscene frame the time is (0..1) */
+static int ce_end;                                        /* its last frame: it ends right after, so nothing waits any more */
+static int ce_n; static uint32_t ce_c;                   /* its frame number now, and which cutscene */
 static int16_t ce_s16(const uint8_t *b, int o) { return (int16_t)((uint16_t)b[o] << 8 | b[o + 1]); }
 /* ---- Costumes in the pause menu (Customize) ----
    The game's menus are XML files (ui\*.xml in COMMON.POD). The front end's profile screen has a Costumes button that
@@ -13504,6 +13926,24 @@ static uint32_t cos_call(CPUContext *ctx, uint32_t fn, uint32_t r3, uint32_t r4,
    Pointing); not, the best of them by the game's own weighing - near where the camera looks, and near - within 150 degrees
    (Auto Target Angle), the way it aims without a pointer. With the pointer hidden the pointer is nowhere you can see, and
    platforms and other things with an icon were missed for wherever it happened to be: there, "not pointing". */
+/* The game's memmove (805256E4: r3 dest, r4 source, r5 count; gives back dest) - a tenth of the game thread at high frame
+   rates, a byte or a word at a time in translated code. Both in the first or second memory: the PC's own memmove on the
+   same bytes (memory is kept in the console's byte order, so it is the same copy). Elsewhere: the game's. */
+static uint8_t *mm_host(uint32_t a, uint32_t n)
+{
+    const uint32_t p = a & 0x3FFFFFFFu;
+    if (p < 0x01800000u && n <= 0x01800000u - p) return mem1 + p;
+    if (p - 0x10000000u < 0x04000000u && n <= 0x04000000u - (p - 0x10000000u)) return mem2 + (p - 0x10000000u);
+    return NULL;
+}
+int rt_memmove(CPUContext *ctx)
+{
+    const uint32_t d = ctx->r[3], s = ctx->r[4], n = ctx->r[5];
+    uint8_t *hd = mm_host(d, n), *hs = mm_host(s, n);
+    if (!hd || !hs) return 0;
+    if (n && d != s) memmove(hd, hs, n);
+    return 1;                                             /* (r3: dest, as the game's gives back) */
+}
 int rt_aim_pointing(CPUContext *ctx)
 {
     if (!ptr_hide_play) return 0;
@@ -13600,13 +14040,17 @@ static int cos_reload(CPUContext *ctx)                   /* the level again from
     ctx->r[1] = sp;
     MEM_WRITE32(sp + 0x10u, MEM_READ32(r13 - 0x3E08u));
     const uint32_t entry = cos_call(ctx, 0x80298F80u, mgr, sp + 0x10u, 0, 0);
-    const uint32_t name = cos_call(ctx, MEM_READ32(MEM_READ32(sv) + 0x14u), sv, 0, 0, 0);   /* the saved game's level */
+    /* The save object keeps two: the story's furthest level and its checkpoint (+4, +2C; its number in the list of levels, +1C)
+       and the one being played (+8, +24, +18). They differ while an earlier level is replayed: that one is loaded again then,
+       not the story's. */
+    const int replay = (int)MEM_READ32(sv + 0x18u) >= 0 && MEM_READ32(sv + 0x18u) != MEM_READ32(sv + 0x1Cu) && nat_str(MEM_READ32(sv + 8u)) && MEM_READ8(MEM_READ32(sv + 8u));
+    const uint32_t name = replay ? MEM_READ32(sv + 8u) : cos_call(ctx, MEM_READ32(MEM_READ32(sv) + 0x14u), sv, 0, 0, 0);
     if (!entry || !nat_str(name) || !MEM_READ8(name)) return 0;
     const uint32_t lv = cos_call(ctx, 0x80385080u, entry, name, 0, 0);
     if (!nat_str(lv)) return 0;
     const uint32_t level = MEM_READ32(lv + 8u);
-    const uint32_t cp = cos_call(ctx, MEM_READ32(MEM_READ32(sv) + 0x34u), sv, 0, 0, 0);       /* its checkpoint */
-    printf("Menus: new costume - the level again from checkpoint %d\n", (int)cp);
+    const uint32_t cp = replay ? MEM_READ32(sv + 0x24u) : cos_call(ctx, MEM_READ32(MEM_READ32(sv) + 0x34u), sv, 0, 0, 0);       /* its checkpoint */
+    printf("Menus: new costume - the level%s again from checkpoint %d\n", replay ? " being replayed" : "", (int)cp);
     fflush(stdout);
     cos_call(ctx, 0x800FD7C0u, game, level, cp, 0);
     return 1;
@@ -13694,13 +14138,158 @@ void rt_cin_frame(CPUContext *ctx)
     const float x = t * f;
     if (!isfinite(x) || x < 0.f) return;
     ce_frac = x - floorf(x);
+    ce_n = (int)floorf(x); ce_c = c;
+    /* The last frame is given as it is. One frame back, anyone it puts somewhere else (vadr_lock030_outro moves everyone
+       for play to go on from) would have been left at the old place: the cutscene is over before the frame's time is up. */
+    const int all = (int)MEM_READ32(c + 0x4Cu);
+    ce_end = all > 0 && ce_n >= all - 1;
     cin_seen = tb_now();
 }
+/* The characters in an in-engine cutscene: each frame of it (30 a second) gives every bone a place and a turn, from which the
+   game poses the character each picture (801BD990: 802219F0 the place, 80221B00 the turn). Here, above 30 a second, each is
+   given part way from the frame before to this one, one frame back, by the cutscene's own clock - as the camera and the
+   objects are (rt_cin_elem). Before, only the finished bones were smoothed (pose_src), each by how often it changed: one that
+   moved gently, changing only every second or third frame, was taken for something else and left in steps (PROXY in
+   reb1_020, and someone in most of the game's 68 cutscenes).
+   A cut to another pose isn't blended: the old one stays until its frame is over, then the new one comes whole. Told by the
+   bones' average move: over 0.1 and three times the frame before's, or over 3 and twice it (tried on all 68: 274 of 285 cuts
+   found, and 174 fast moves in 99,562 frames taken for one - those stand still for one frame). */
+#define CB_BONES 160
+typedef struct { uint32_t k; int n, bones; uint64_t used, t_new, sk_n; int late, cut; float d_was, a; uint8_t have[CB_BONES];
+                 float rec[CB_BONES][3], at[2][CB_BONES][3], turn[2][CB_BONES][4]; } CinBody;
+static CinBody cbody[16];
+static CinBody *cb_now;                                   /* the character being posed now */
+static struct { uint32_t sk; uint64_t t; } cin_sk[16];    /* skeletons posed so, and when (pose_src leaves them alone) */
+static int cin_posed(uint32_t sk)
+{
+    if (!sk) return 0;
+    const uint64_t t = tb_now();
+    for (int i = 0; i < 16; i++) if ((cin_sk[i].sk == sk || cin_sk[i].sk + 0x620u == sk) && t - cin_sk[i].t < 60750000u / 10u) return 1;   /* (+620: his second model) */
+    return 0;
+}
+static int cb_jump(float d, float was) { return (d > 3.f && d > 2.f * was) || (d > 0.1f && d > 3.f * (was > 0.03f ? was : 0.03f)); }
+static void cin_body(uint32_t k)                          /* before a character's bones are given: which frame, and is it a cut? */
+{
+    cb_now = NULL;
+    static int none = -1;
+    if (none < 0) none = getenv("TFU2_NO_POSE") != NULL;  /* (the launcher's Character animation smoothing: Off) */
+    if (none) return;
+    const int nb = (int)MEM_READ32(k + 0x28u);
+    const uint32_t arr = MEM_READ32(k + 0x2Cu);
+    if (nb <= 0 || nb > CB_BONES || !ram_ok(arr, 28u * (uint32_t)nb)) return;
+    const uint64_t t = tb_now();
+    CinBody *b = NULL, *old = &cbody[0];
+    for (int i = 0; i < 16; i++) { if (cbody[i].k == k && cbody[i].bones == nb) { b = &cbody[i]; break; } if (cbody[i].used < old->used) old = &cbody[i]; }
+    int fresh = 0;
+    if (!b || t - b->used > 60750000u / 2u) { if (!b) b = old; memset(b, 0, sizeof *b); b->k = k; b->bones = nb; b->n = ce_n; b->t_new = t; fresh = 1; }
+    b->used = t;
+    float d = 0; int bad = 0;                             /* the bones' average move since what is kept */
+    for (int i = 0; i < nb; i++) {
+        float m = 0;
+        for (int j = 0; j < 3; j++) { const float v = cam_f(arr + 28u * (uint32_t)i + 8u + 4u * (uint32_t)j); if (!isfinite(v)) { bad = 1; break; } const float e = v - b->rec[i][j]; m += e * e; b->rec[i][j] = v; }
+        d += sqrtf(m);
+    }
+    if (bad) { b->k = 0; return; }
+    d /= (float)nb;
+    if (fresh) d = 0;
+    if (ce_n != b->n) {                                   /* the next frame */
+        const int gap = ce_n - b->n;
+        for (int i = 0; i < CB_BONES; i++) if (b->have[i]) { memcpy(b->at[0][i], b->at[1][i], 12); memcpy(b->turn[0][i], b->turn[1][i], 16); }
+        b->n = ce_n; b->t_new = t; b->a = -1.f; b->cut = 0; b->late = 0;
+        if (gap < 0 || gap > 3) memset(b->have, 0, sizeof b->have);   /* (another place in it, or not shown for a while: from here) */
+        else {
+            if (cb_jump(d, b->d_was)) b->cut = 1;
+            b->d_was = d;
+        }
+    } else if (d > 1e-6f && !b->late) {                   /* (this frame's bones came only now: read from the disc a little late) */
+        if (cb_jump(d, b->d_was)) b->cut = 1;
+        b->d_was = d; b->late = 1;
+    }
+    cb_now = b;
+}
+static float cb_part(const CinBody *b)                    /* how far from the frame before (0) to this one (1) */
+{
+    if (ce_end || tb_now() - b->t_new > 60750000ull / 20ull) return 1.f;   /* (paused, or the end) */
+    if (b->cut) return 0.f;
+    return ce_frac < 0.f ? 0.f : ce_frac > 1.f ? 1.f : ce_frac;
+}
+void rt_cin_bone_at(CPUContext *ctx)
+{
+    CinBody *b = cb_now;
+    const uint32_t i = ctx->r[4], p = ctx->r[5];
+    if (!b || ctx->lr != 0x801BDE10u || i >= CB_BONES || !ram_ok(p, 12)) return;
+    float v[3]; for (int j = 0; j < 3; j++) v[j] = cam_f(p + 4u * (uint32_t)j);
+    if (!isfinite(v[0]) || !isfinite(v[1]) || !isfinite(v[2])) return;
+    if (b->sk_n != b->used) {                             /* (once a picture: whose skeleton, r3) */
+        const uint32_t sk = ctx->r[3];
+        int at = 0;
+        for (int j = 0; j < 16; j++) { if (cin_sk[j].sk == sk) { at = j; break; } if (cin_sk[j].t < cin_sk[at].t) at = j; }
+        cin_sk[at].sk = sk; cin_sk[at].t = b->sk_n = b->used;
+    }
+    memcpy(b->at[1][i], v, 12);
+    if (!b->have[i]) { memcpy(b->at[0][i], v, 12); return; }   /* (its turn, just after, makes it known) */
+    const float a = cb_part(b);
+    for (int j = 0; j < 3; j++) cam_w(p + 4u * (uint32_t)j, (1.f - a) * b->at[0][i][j] + a * v[j]);
+}
+void rt_cin_bone_turn(CPUContext *ctx)
+{
+    CinBody *b = cb_now;
+    const uint32_t i = ctx->r[4], p = ctx->r[5];
+    if (!b || ctx->lr != 0x801BDE30u || i >= CB_BONES || !ram_ok(p, 16)) return;
+    float c[4], q[4], n = 0; for (int j = 0; j < 4; j++) { c[j] = cam_f(p + 4u * (uint32_t)j); if (!isfinite(c[j])) return; }
+    memcpy(b->turn[1][i], c, 16);
+    if (!b->have[i]) { memcpy(b->turn[0][i], c, 16); b->have[i] = 1; return; }
+    const float a = cb_part(b), *o = b->turn[0][i];
+    float dot = o[0] * c[0] + o[1] * c[1] + o[2] * c[2] + o[3] * c[3], wo = 1.f - a, wc = a;
+    const float sg = dot < 0.f ? -1.f : 1.f;              /* (the short way round) */
+    dot *= sg;
+    if (dot < 0.9995f) { const float th = acosf(dot), st = sinf(th); wo = sinf((1.f - a) * th) / st; wc = sinf(a * th) / st; }
+    for (int j = 0; j < 4; j++) { q[j] = wo * o[j] + wc * sg * c[j]; n += q[j] * q[j]; }
+    n = sqrtf(n);
+    if (!(n > 1e-6f)) return;
+    for (int j = 0; j < 4; j++) cam_w(p + 4u * (uint32_t)j, q[j] / n);
+}
+/* The cutscene's zoom (+AC, put into the view as 18 x it each picture) and which rooms are shown (+C8, a bit each) also come with
+   each frame. The zoom goes part way like the camera's place. When the camera stays on the old shot for that last frame, the old
+   zoom and the old shot's rooms stay with it (they changed at once: one frame of the old shot with the new one's zoom). */
+static void cin_zoom(int held)
+{
+    static uint32_t c; static int n; static float z[2]; static uint8_t room[2][64];
+    const uint32_t k = ce_c, view = MEM_READ32(0x807059F8u);
+    if (!ram_ok(k + 0xACu, 0x60) || !ram_ok(view + 0x1Cu, 4)) return;
+    const float now = cam_f(k + 0xACu), was = cam_f(view + 0x1Cu);
+    if (!isfinite(now) || now <= 0.f || fabsf(was - 18.f * now) > 0.01f * was) return;
+    uint8_t rm[64]; for (int i = 0; i < 64; i++) rm[i] = MEM_READ8(k + 0xC8u + (uint32_t)i);
+    if (c != k || ce_n < n || ce_n > n + 3) { c = k; n = ce_n; z[0] = z[1] = now; memcpy(room[0], rm, 64); memcpy(room[1], rm, 64); return; }
+    if (ce_n != n) { n = ce_n; z[0] = z[1]; memcpy(room[0], room[1], 64); }
+    z[1] = now; memcpy(room[1], rm, 64);
+    const float a = ce_end ? 1.f : held || fabsf(z[1] - z[0]) > 0.1f ? 0.f : ce_frac < 0.f ? 0.f : ce_frac > 1.f ? 1.f : ce_frac;
+    cam_w(view + 0x1Cu, 18.f * ((1.f - a) * z[0] + a * z[1]));
+    if (!held || !memcmp(room[0], room[1], 64)) return;
+    const uint32_t sc = MEM_READ32(0x80705F50u);
+    if (!ram_ok(sc + 0x80u, 4)) return;
+    const uint32_t nr = MEM_READ32(sc + 0x80u);
+    for (uint32_t i = 0; i < nr && i < 512u; i++)
+        if (room[0][i >> 3] & (1u << (i & 7u))) { const uint32_t r = MEM_READ32(sc + 0x84u + 4u * i); if (ram_ok(r + 0xB31u, 1)) MEM_WRITE8(r + 0xB31u, 1); }
+}
+static int cin_elem(uint32_t k);
 void rt_cin_elem(CPUContext *ctx)
 {
     if (!fps_above_30()) return;   /* only with the frame rate above 30 */
+    static int off = -1;
+    if (off < 0) off = getenv("TFU2_NO_CINELEM") != NULL;   /* (TFU2_NO_CINELEM=1: cutscene elements as the game gives them) */
+    cb_now = NULL;
+    if (off) return;
     const uint32_t k = ctx->r[3];
-    if (!ram_ok(k + 48u, 20)) return;
+    if (!ram_ok(k, 0x58)) return;
+    const uint32_t kind = MEM_READ32(k);                  /* 1 the camera, 2 a character, 5 an object */
+    if (kind == 2) cin_body(k);
+    const int held = cin_elem(k);                         /* its place */
+    if (cb_now && held && tb_now() - cb_now->t_new <= 60750000ull / 20ull) cb_now->cut = 1;   /* (he stands elsewhere: the pose waits too) */
+    if (kind == 1) cin_zoom(held);
+}
+static int cin_elem(uint32_t k)                           /* 1: a cut - held on the frame before */
+{
     CinElem *e = 0, *fe = 0;
     for (int i = 0; i < 96; i++) { if (ce[i].key == k) { e = &ce[i]; break; } if (!fe && !ce[i].key) fe = &ce[i]; }
     uint8_t now[20];
@@ -13708,7 +14297,7 @@ void rt_cin_elem(CPUContext *ctx)
     if (!e) {
         if (!fe) { memset(ce, 0, sizeof ce); fe = &ce[0]; }
         e = fe; e->key = k; e->mod = 0; memcpy(e->prev, now, 20); memcpy(e->cur, now, 20);
-        return;
+        return 0;
     }
     const int ours = e->mod && !memcmp(now, e->mid, 18);   /* still what we left: the same frame */
     if (!ours) {
@@ -13720,11 +14309,11 @@ void rt_cin_elem(CPUContext *ctx)
                 e->last_d = e->this_d; e->this_d = isfinite(dd) ? dd : 0.f; }
             memcpy(e->prev, e->cur, 20); memcpy(e->cur, now, 20);
             e->t_new = tb_now(); e->last_a = -1.f;
-        } else if (!memcmp(e->prev, e->cur, 18)) return;   /* standing still */
+        } else if (!memcmp(e->prev, e->cur, 18)) return 0;   /* standing still */
     }
     /* no new frame for longer than a frame and a half (the cutscene paused, ended, or this element not in it any more),
        or the time within the frame going backwards (another cutscene's clock): the frame as it is */
-    if (tb_now() - e->t_new > 60750000ull / 20ull || ce_frac < e->last_a) goto as_is;
+    if (ce_end || tb_now() - e->t_new > 60750000ull / 20ull || ce_frac < e->last_a) goto as_is;
     e->last_a = ce_frac;
     /* shown: one cutscene frame back, moving from the frame before to this one as the time goes through the frame */
     const float a = ce_frac < 0.f ? 0.f : ce_frac > 1.f ? 1.f : ce_frac, b = 1.f - a;
@@ -13738,7 +14327,8 @@ void rt_cin_elem(CPUContext *ctx)
         d += fabsf(fb - fa);
         const float v = b * fa + a * fb; uint32_t w; memcpy(&w, &v, 4); w = __builtin_bswap32(w); memcpy(mid + 4 * i, &w, 4);
     }
-    if (d > 2.0f || (d > 0.3f && e->last_d > 0.f && d > 4.f * e->last_d)) goto hold;    /* a cut to another shot, or a jump */
+    if ((d > 2.0f && d > 2.f * e->last_d) || (d > 0.3f && e->last_d > 0.f && d > 4.f * e->last_d)) goto hold;    /* a cut to another shot, or a jump */
+    if (cb_now && cb_now->k == k && cb_now->cut) goto hold;   /* (his pose is held: his place too) */
     for (int i = 0; i < 3; i++) {
         const int16_t pa = ce_s16(e->prev, 12 + 2 * i), pb = ce_s16(e->cur, 12 + 2 * i);
         const int dd = (int)(int16_t)(pb - pa);
@@ -13748,17 +14338,18 @@ void rt_cin_elem(CPUContext *ctx)
     }
     for (int i = 0; i < 18; i++) MEM_WRITE8(k + 48u + (uint32_t)i, mid[i]);
     memcpy(e->mid, mid, 20); e->mod = 1;
-    return;
+    return 0;
 hold:
     /* a cut (or a jump): not smoothed, but still one frame back like everything else - the frame before stays until this
        frame's time is up, then the new one comes in whole. (Shown at once, the new shot came a frame early and then stood
        still for a frame: a stutter at the cut.) */
     for (int i = 0; i < 18; i++) MEM_WRITE8(k + 48u + (uint32_t)i, e->prev[i]);
     memcpy(e->mid, e->prev, 20); e->mod = 1;
-    return;
+    return 1;
 as_is:
     if (ours) for (int i = 0; i < 18; i++) MEM_WRITE8(k + 48u + (uint32_t)i, e->cur[i]);
     memcpy(e->prev, e->cur, 20); e->mod = 0;
+    return 0;
 }
 /* The characters' bones (64 bytes each, 4x4, the place at +48) are drawn from an array the model points to (+4 of the
    model data 8021EF30 gets in r5). In in-engine cutscenes the animation writes a new pose there 30 times a second. Here,
@@ -13824,12 +14415,316 @@ static int bone_blend(const float *p, const float *c, float a, float *o)   /* 0:
     o[15] = c[15];
     return 1;
 }
-void rt_pose_src(CPUContext *ctx) { pose_src(ctx, ctx->r[5]); }
-void rt_pose_src2(CPUContext *ctx) { pose_src(ctx, ctx->r[3]); }
+/* After the character is drawn (rt_pose_after, called once the game's function is done): its bones as the game left them,
+   so what the game reads of them later - where the Gorog's head looks while it holds you, a hand to hold you in - is its
+   own pose, not our in-between one (fed back, the head shook). Drawn with the in-between pose all the same. */
+static uint32_t pkt_obj[16]; static int pkt_sp;
+void rt_pkt_in(CPUContext *ctx) { if (pkt_sp < 16) pkt_obj[pkt_sp] = ctx->r[3]; pkt_sp++; }
+/* Which character each draw packet belongs to: the packets come from a ring made again every picture, so one place holds
+   one character's bones now and another's later (the Gorog's two models, the troopers around it). The bone smoothing went
+   by the place, and when the Gorog's packet moved its head was blended with someone else's pose for a picture or two: its
+   head snapping to another pose now and then (seen in a video, frame by frame), and Starkiller off it. Now by the
+   character's own bones (+B0), which stay put. */
+static struct { uint32_t pk, who, obj; } pkt_map[256];
+static void pkt_map_put(uint32_t pk, uint32_t who, uint32_t obj)
+{
+    uint32_t h = (pk >> 4) * 2654435761u >> 24;
+    for (int k = 0; k < 256; k++, h = (h + 1) & 255u) if (!pkt_map[h].pk || pkt_map[h].pk == pk) { pkt_map[h].pk = pk; pkt_map[h].who = who; pkt_map[h].obj = obj; return; }
+    memset(pkt_map, 0, sizeof pkt_map);                   /* (full: start over) */
+    pkt_map[(pk >> 4) * 2654435761u >> 24].pk = pk; pkt_map[(pk >> 4) * 2654435761u >> 24].who = who; pkt_map[(pk >> 4) * 2654435761u >> 24].obj = obj;
+}
+static uint32_t pkt_who(uint32_t pk, uint32_t *obj)
+{
+    uint32_t h = (pk >> 4) * 2654435761u >> 24;
+    for (int k = 0; k < 256 && pkt_map[h].pk; k++, h = (h + 1) & 255u) if (pkt_map[h].pk == pk) { *obj = pkt_map[h].obj; return pkt_map[h].who; }
+    return 0;
+}
+void rt_pkt_out(CPUContext *ctx)
+{
+    if (pkt_sp <= 0) return;
+    const uint32_t obj = --pkt_sp < 16 ? pkt_obj[pkt_sp] : 0, pk = ctx->r[3];
+    if (pk && ram_ok(obj + 0xB0u, 4)) pkt_map_put(pk, MEM_READ32(obj + 0xB0u) ^ (obj << 1), obj);   /* (the character, by its bones and itself) */
+}
+static SrcBlend *pose_last, *pose_stk[16];
+static int pose_sp;
+static int pose_off = -1;                                 /* TFU2_NO_POSE=1: no smoothing of bones (to compare) */
+static void pose_push(void) { if (pose_sp < 16) pose_stk[pose_sp] = pose_last; pose_sp++; }
+/* Where a tag of a character is now (80223390: a hand, the point a paired move holds the other one by). With r7 = 1 - every
+   caller - the game takes the tag at the animation's whole frame, rounded down (its animations are 30 frames a second), but
+   only while the game runs at its normal speed: in slow motion, where the frames shown fall between two whole ones, it takes
+   the exact one. Above 30 a second they fall in between at normal speed too: the bones were drawn at frame 10.5 and the one
+   held put on the tag of frame 10 - Starkiller beside the Gorog's head in its quick-time sequence. Here, above 30 a second:
+   the exact frame, as in slow motion. */
+void rt_tag_frame(CPUContext *ctx) { if (fps_above_30()) ctx->r[7] = 0; }
+/* Capes, robes, anything that hangs (801B7DB0: one step of all of a character's hanging bones, 244 bytes each). Its numbers
+   were made for the game's own 30 pictures a second - one step a picture, or two (then 60 a second): each step a bone keeps a
+   share of its speed (+40: 0.75, say), gets a push from its wearer's moving (+48, by speed, not by time) and, lying on the
+   ground, keeps a share again (+54). At 240 a second that came eight times as often: a cape lost its speed before it could
+   swing, was dragged along behind, and moved as if in water. Its step was also never let under 1/60 (or 1/300) s, so
+   those of two steps a picture ran at another speed than the game. Here, above 30 a second: for a step a share s as long as
+   the one they were made for, the shares kept are to the power of s, the push is s of it, and the pulls (gravity +44, the
+   spring to its pose +3C, the push) are made so that a falling cape ends at the same speed. Put back after the step. */
+#define CAPE_N 128
+static uint32_t cape_b, cape_min; static int cape_n;
+static uint32_t cape_was[CAPE_N][5];
+static const uint8_t cape_at[5] = {0x3C, 0x40, 0x44, 0x48, 0x54};
+void rt_cape_in(CPUContext *ctx)
+{
+    cape_n = 0;
+    if (!fps_above_30()) return;
+    const uint32_t c = ctx->r[3];
+    const float h = (float)ctx->f[1];
+    if (!ram_ok(c + 0x10u, 8) || !isfinite(h) || !(h > 1e-5f)) return;
+    const int n = (int)MEM_READ32(c + 0x10u);
+    const uint32_t b = MEM_READ32(c + 0x14u);
+    if (n <= 0 || n > CAPE_N || !ram_ok(b, 0xF4u * (uint32_t)n)) return;
+    /* made for one step a picture (called from 800DC280, 800C3638 and the two for things) or two (the others) */
+    const uint32_t lr = ctx->lr;
+    const int two = lr == 0x801B7D5Cu || lr == 0x800DC2ACu || lr == 0x800DC2D0u || lr == 0x800C3664u || lr == 0x800C3688u;
+    const float s = h * (two ? 60.f : 30.f);
+    if (s >= 0.999f) return;                              /* (a slow picture: as long as theirs, or longer - as it was) */
+    for (int i = 0; i < n; i++) {
+        const uint32_t k = b + 0xF4u * (uint32_t)i;
+        float v[5];
+        for (int j = 0; j < 5; j++) { cape_was[i][j] = MEM_READ32(k + cape_at[j]); memcpy(&v[j], &cape_was[i][j], 4); }
+        const float keep = v[1] > 0.f && v[1] < 1.f ? powf(v[1], s) : v[1];
+        const float pull = v[1] >= 0.f && v[1] < 0.999f ? (1.f - keep) / (s * (1.f - v[1])) : 1.f;   /* (the same speed in the end) */
+        const float to[5] = {v[0] * pull, keep, v[2] * pull, v[3] * s * pull, v[4] > 0.f && v[4] < 1.f ? powf(v[4], s) : v[4]};
+        for (int j = 0; j < 5; j++) if (isfinite(to[j])) cam_w(k + cape_at[j], to[j]);
+    }
+    cape_b = b; cape_n = n;
+    cape_min = MEM_READ32(0x80709644u);                   /* the shortest step it takes: this one, whatever it is */
+    cam_w(0x80709644u, 1e-6f);
+}
+void rt_cape_out(CPUContext *ctx)
+{
+    (void)ctx;
+    if (!cape_n) return;
+    for (int i = 0; i < cape_n; i++) for (int j = 0; j < 5; j++) MEM_WRITE32(cape_b + 0xF4u * (uint32_t)i + cape_at[j], cape_was[i][j]);
+    MEM_WRITE32(0x80709644u, cape_min);
+    cape_n = 0;
+}
+/* Each picture's step (80100050, once a picture: how long since the last one, which everything then moves by). The game counts
+   it in whole milliseconds, and in slow motion rounds it down once more. At 30 a second that is nothing; at 240 a picture
+   lasts 4.17: the steps came 4 4 4 4 5 - a quarter more now and then - and all that moves shook a little. Here, above 30 a
+   second: the same time, not rounded. The whole-millisecond clocks stay as they are. */
+static uint32_t step_lv; static uint64_t step_last;
+/* The levels' own scripts (the .dante files) mostly move things by the step. Of all 28, two loops don't: they add a fixed
+   amount each picture, which was right only at 30 a second.
+   - Rebel1_3, _FalElv_Elevator_Fall: the falling lift stands still, and three pieces of its shaft scroll up past it, 8 units
+     a picture (10 at the end). A trigger takes each one that has gone by back to the bottom. At 240 pictures a second they
+     went 8 times too fast, the pieces got away from it, and the lift was left in open space.
+   - Cato_Boss_1, Boss_FollowHandWPs: what follows the Gorog's hands, 10 units a picture.
+   Here those amounts are made for the picture's length, each picture. Found in the scripts loaded now (their code from
+   [80705EB8] to [80705EBC], then their data up to [80705EC0]: 16-bit words, addresses filled in) by the code around them. */
+static uint32_t sc_at(uint32_t a) { return (uint32_t)MEM_READ16(a) << 16 | MEM_READ16(a + 2u); }
+static float sc_f(uint32_t a) { const uint32_t w = sc_at(a); float f; memcpy(&f, &w, 4); return f; }
+static int sc_lift(uint32_t p)                            /* the lift's two loops: 'height += speed', 97 words apart */
+{
+    if (MEM_READ16(p) != 0xB692 || MEM_READ16(p + 194u) != 0xB692 || MEM_READ16(p + 14u) != 0x1586 || MEM_READ16(p + 208u) != 0x1586) return 0;
+    const uint32_t y = sc_at(p + 2u);
+    return sc_at(p + 6u) == y && sc_at(p + 196u) == y && sc_at(p + 200u) == y && sc_at(p + 10u) != sc_at(p + 204u);
+}
+static int sc_hands(uint32_t p)                           /* the hands': 1186 0024 <10.0>, twice, after 'distance x 0.17' */
+{
+    return sc_at(p) == 0x11860024u && sc_at(p + 40u) == 0x11860024u && sc_at(p - 40u) == 0x8D990018u && sc_at(p - 34u) == 0x3E2E147Bu;
+}
+static void script_pace(void)
+{
+    static uint32_t at; static int kind; static uint64_t next;
+    static float left[2];                                 /* what we left there */
+    const uint32_t c0 = MEM_READ32(0x80705EB8u), c1 = MEM_READ32(0x80705EBCu), d1 = MEM_READ32(0x80705EC0u);
+    if (c0 < 0x80000000u || c1 <= c0 + 400u || c1 - c0 > 0x100000u || d1 < c1 || !ram_ok(c0, c1 - c0) || !ram_ok(c1, d1 - c1 + 4u)) { at = 0; return; }
+    if (at && !(at >= c0 + 40u && at + 212u < c1 && (kind == 1 ? sc_lift(at) : sc_hands(at)))) at = 0;
+    if (!at) {                                            /* (another level: looked for twice a second) */
+        const uint64_t t = tb_now();
+        if (t < next && next - t < 60750000u) return;
+        next = t + 60750000u / 2u;
+        for (uint32_t p = (c0 + 41u) & ~1u; p + 212u < c1; p += 2u) {
+            const uint16_t w = MEM_READ16(p);
+            if (w == 0xB692 && sc_lift(p)) { at = p; kind = 1; break; }
+            if (w == 0x1186 && sc_hands(p)) { at = p; kind = 2; break; }
+        }
+        if (!at) return;
+        left[0] = left[1] = 0;
+    }
+    const float st = cam_f(0x80705C70u) * 30.f;           /* the picture's length in theirs; a slow one: as it was */
+    const float s = !fps_above_30() || !isfinite(st) || st >= 1.f ? 1.f : st < 0.01f ? 0.01f : st;
+    for (int i = 0; i < 2; i++) {
+        const float own = kind == 1 && i == 0 ? 8.f : 10.f;
+        const uint32_t a = kind == 1 ? sc_at(at + (i ? 204u : 10u)) : at + 4u + 40u * (uint32_t)i;
+        if (kind == 1 && (a < c1 || a >= d1)) continue;
+        const float is = sc_f(a);
+        if (is != own && is != left[i]) continue;         /* (not set yet, or not what we know) */
+        left[i] = own * s;
+        uint32_t w; memcpy(&w, &left[i], 4);
+        MEM_WRITE16(a, (uint16_t)(w >> 16)); MEM_WRITE16(a + 2u, (uint16_t)w);
+    }
+}
+static void step_exact(void *c);
+void rt_step_in(CPUContext *ctx) { step_lv = ctx->r[3]; }
+void rt_step_out(CPUContext *ctx) { step_exact(ctx); script_pace(); }
+static void step_exact(void *c)
+{
+    CPUContext *ctx = c;
+    const uint64_t now = tb_now(), was = step_last;
+    step_last = now;
+    const uint32_t L = step_lv;
+    step_lv = 0;
+    if (!was || !fps_above_30() || !ram_ok(L + 0x1A8u, 0x18) || MEM_READ32(0x807059C4u)) return;   /* (807059C4: a fixed step asked for) */
+    const uint32_t ms = MEM_READ32(L + 0x1B4u);
+    const float raw = cam_f(L + 0x1B8u), old = cam_f(L + 0x1ACu), tot = cam_f(0x80706058u);
+    const double ex = (double)(now - was) / 60750000.0;
+    if (ms > 250u || !isfinite(old) || !isfinite(tot) || fabsf(raw - (float)ms * 0.001f) > 1e-4f || fabs(ex * 1000.0 - (double)ms) > 1.5) return;   /* (a step not measured this way) */
+    const CPUContext keep = *ctx;
+    ctx->r[3] = MEM_READ32(0x80703890u); ctx->r[4] = 5; ctx->lr = 0x80100100u;
+    call_indirect(ctx, 0x802322F0u);                      /* how fast the game runs now (1; less in slow motion): as 801000FC asks */
+    const double sc = ctx->f[1];
+    *ctx = keep;
+    if (!isfinite(sc) || sc < 0.0 || sc > 10.0) return;
+    const float st = (float)ex, ga = (float)(ex * sc);
+    cam_w(L + 0x1B0u, st); cam_w(L + 0x1B8u, st); cam_w(0x80705C70u, st);
+    cam_w(L + 0x1ACu, ga); cam_w(0x80706058u, tot - old + ga);
+}
+/* Force Repulse (LT + B). The Wii's way - Z and A held a while, then both shaken - was played with fixed times: the shake 0.3 s
+   after the press. The game takes the shake only once the charging has begun, which came a few hundredths of a second before
+   it at best (native_report: 'Loop' at 2109.23, 'Release' at 2109.26); a little later, and the shake was lost and no Repulse
+   came. Nor did one in the middle of a saber swing. Here: the game's own two commands (22 charge, 42 release) as its own
+   input code sends them, the first until it charges, the second until it let go - and no motions. (800B4590: the player's
+   input object, r3, each step; its +EC: Z held, without which the charging is stopped.) */
+static uint32_t rep_ask(CPUContext *ctx, uint32_t fn, uint32_t r3, uint32_t r4)
+{
+    ctx->r[3] = r3; ctx->r[4] = r4; ctx->r[5] = 0; ctx->lr = 0x800B4590u;
+    call_indirect(ctx, fn);
+    return ctx->r[3];
+}
+void rt_repulse(CPUContext *ctx)
+{
+    static uint64_t was; static int began;
+    const uint64_t until = pw_rep_until;
+    if (tb_now() >= until) { was = 0; began = 0; return; }
+    const uint32_t in = ctx->r[3], who = qte_addr_ok(in) ? MEM_READ32(in + 0x18u) : 0;
+    if (!qte_addr_ok(who) || MEM_READ32(who + 0x1100u) != 0 || game_paused) return;   /* (the first player's) */
+    const uint32_t pc = MEM_READ32(who + 0x1378u);
+    if (!qte_addr_ok(pc) || !qte_addr_ok(MEM_READ32(pc))) return;
+    if (until != was) { was = until; began = 0; }         /* (a new press) */
+    static CPUContext save;
+    save = *ctx;
+    ctx->r[1] = (save.r[1] - 128u) & ~15u;                /* room below the game's stack */
+    MEM_WRITE32(ctx->r[1], save.r[1]);
+    const int charging = rep_ask(ctx, 0x80086310u, pc, 0) != 0;
+    if (began && !charging) pw_rep_until = 0;             /* let go: done */
+    else if (charging || MEM_READ8(in + 0xECu)) {
+        const uint32_t m = rep_ask(ctx, MEM_READ32(MEM_READ32(pc) + 0xBCu), pc, 0);
+        if (qte_addr_ok(m)) rep_ask(ctx, MEM_READ32(MEM_READ32(m) + 0x10u), m, charging ? 42 : 22);
+        if (charging) {                                   /* (Z stays held until it is let go, however late it began) */
+            began = 1;
+            const uint64_t more = tb_now() + 60750000u / 4u;
+            if (until < more) { was = more; pw_rep_until = more; }
+        }
+    }
+    *ctx = save;
+}
+/* Force Push goes from his chest towards a point that is set as it begins: the enemy picked, else a point 7 units off where the
+   stick points or he faces - or, for some moves, where the Wii Remote's pointer is. Three ways it went backwards: an enemy up
+   to 5 units BEHIND him can be picked; the pointer is put away in play, and what the game made of that lay between him and the
+   camera; and by the time the push goes off, a step or a lunge may have taken him past the point. Here: never the pointer;
+   someone behind him is left out (that is: behind where the stick points, else where he faces); and the point is moved 20
+   units out along the same line. */
+void rt_aim_commit(CPUContext *ctx)
+{
+    const uint32_t c = ctx->r[3], mv = ctx->r[30];
+    if (ctx->lr != 0x800A2E18u || !qte_addr_ok(c) || !qte_addr_ok(mv) || !(MEM_READ32(mv + 0xD4u) & 0x60u)) return;   /* (a move that pushes) */
+    const uint32_t who = MEM_READ32(c + 4u);
+    if (who != MEM_READ32(0x80605088u + 4u) || !qte_addr_ok(who)) return;
+    const uint32_t target = MEM_READ32(c + 0x100u);
+    ctx->r[4] = 0;                                        /* not the pointer's */
+    if (!target) return;
+    uint32_t kept[5]; for (int i = 0; i < 5; i++) kept[i] = MEM_READ32(c + 0x104u + 4u * (uint32_t)i);
+    const float dx = cam_f(c + 0x10Cu) - cam_f(who + 0x3Cu), dz = cam_f(c + 0x114u) - cam_f(who + 0x44u);
+    MEM_WRITE32(c + 0x100u, 0);                           /* where it would go without him: the game's own way (802DDE80) */
+    static CPUContext save;
+    save = *ctx;
+    ctx->r[1] = (save.r[1] - 128u) & ~15u;
+    MEM_WRITE32(ctx->r[1], save.r[1]);
+    rep_ask(ctx, 0x802DDE80u, c, 0);
+    *ctx = save;
+    const float wx = cam_f(c + 0x10Cu) - cam_f(who + 0x3Cu), wz = cam_f(c + 0x114u) - cam_f(who + 0x44u);
+    const float l = sqrtf((dx * dx + dz * dz) * (wx * wx + wz * wz));
+    if (l > 1e-3f && dx * wx + dz * wz < 0.17f * l) return;   /* more than 80 degrees off: without him */
+    MEM_WRITE32(c + 0x100u, target);
+    for (int i = 0; i < 5; i++) MEM_WRITE32(c + 0x104u + 4u * (uint32_t)i, kept[i]);
+}
+/* Which of the push's animations (Force_PushF, L, R, B) is asked for just after (r4 1: by the pointer again): by the aim taken
+   above. Left the pointer's, the push went forward while he turned his arm behind him. */
+void rt_aim_side(CPUContext *ctx)
+{
+    const uint32_t c = ctx->r[3], mv = ctx->r[30];
+    if (ctx->lr != 0x800A2E40u || !qte_addr_ok(c) || !qte_addr_ok(mv) || !(MEM_READ32(mv + 0xD4u) & 0x60u)) return;
+    if (MEM_READ32(c + 4u) == MEM_READ32(0x80605088u + 4u)) ctx->r[4] = 0;
+}
+static uint32_t push_c;
+void rt_push_in(CPUContext *ctx) { push_c = ctx->r[3]; }
+void rt_push_out(CPUContext *ctx)
+{
+    (void)ctx;
+    const uint32_t c = push_c, who = qte_addr_ok(c) ? MEM_READ32(c + 4u) : 0;
+    push_c = 0;
+    if (!qte_addr_ok(who) || who != MEM_READ32(0x80605088u + 4u)) return;
+    /* (its line, 802B0488: from the chest + 2 up to the point + 3 up) */
+    float o[3], v[3];
+    for (int i = 0; i < 3; i++) { o[i] = cam_f(who + 0xC4u + 4u * (uint32_t)i) + (i == 1 ? 2.f : 0.f); v[i] = cam_f(c + 0x84u + 4u * (uint32_t)i) + (i == 1 ? 3.f : 0.f) - o[i]; }
+    const float l = sqrtf(v[0] * v[0] + v[2] * v[2]);
+    if (!isfinite(l) || !isfinite(v[1]) || l < 0.05f || l >= 20.f) return;
+    for (int i = 0; i < 3; i++) cam_w(c + 0x84u + 4u * (uint32_t)i, o[i] + v[i] * (20.f / l) - (i == 1 ? 3.f : 0.f));
+}
+/* Heads that turn to look at someone (80225C50: how much, +0x20, goes towards what is wanted, +0x24, by step / 0.5 of the way
+   that is left). The game then rounds: under 0.01 it is off, over 0.95 fully on - whichever way it was going. Letting go
+   from 1, the first step at 30 a second goes to 0.93 and on down; at 60 it goes to 0.967, which was made 1 again, every
+   picture: once a head looked at someone it never let go above 30 a second. The Gorog's kept turning after Starkiller all
+   through its quick-time sequence, away from where its animation (and he) had it. (At 240 it couldn't begin either: 0.0083
+   was made 0 again.) Here, above 30 a second: the way its steps of 1/30 s take it, for any step (14/15 of what is left stays
+   after each 1/30 s), rounded only at the end it is going to - the same at every frame rate. */
+static uint32_t look_c; static float look_v;
+void rt_look_in(CPUContext *ctx)
+{
+    look_c = 0;
+    const uint32_t c = ctx->r[3];
+    if (!fps_above_30() || !ram_ok(c + 0x20u, 8)) return;
+    const float cur = cam_f(c + 0x20u), want = cam_f(c + 0x24u), dt = (float)ctx->f[1];
+    if (!isfinite(cur) || !isfinite(want) || !isfinite(dt) || want == cur || (cur <= 0.f && want <= 0.f)) return;   /* (nothing to do: the game's own does nothing too) */
+    float v = want + (cur - want) * powf(14.f / 15.f, dt > 0.f ? dt * 30.f : 0.f);
+    if (want < cur && v < 0.01f) v = 0.f;
+    if (want > cur && v > 0.95f) v = 1.f;
+    look_c = c; look_v = v;
+}
+void rt_look_out(CPUContext *ctx)
+{
+    (void)ctx;
+    if (look_c) cam_w(look_c + 0x20u, look_v);
+    look_c = 0;
+}
+void rt_pose_src(CPUContext *ctx) { pose_last = NULL; pose_src(ctx, ctx->r[5]); pose_push(); }
+void rt_pose_src2(CPUContext *ctx) { pose_last = NULL; pose_src(ctx, ctx->r[3]); pose_push(); }
+void rt_pose_after(void)
+{
+    if (pose_sp <= 0) return;
+    SrcBlend *e = --pose_sp < 16 ? pose_stk[pose_sp] : NULL;
+    if (!e || !e->arr) return;
+    for (int bn = 0; bn < e->n; bn++) {
+        BoneT *t = &e->bt[bn];
+        if (!t->wrote) continue;
+        const float *cu = e->cur + 16 * bn;
+        for (int k = 0; k < 16; k++) { uint32_t w; memcpy(&w, &cu[k], 4); MEM_WRITE32(e->arr + 64u * (uint32_t)bn + 4u * (uint32_t)k, w); }
+        t->wrote = 0;
+    }
+}
 static void pose_src(CPUContext *ctx, uint32_t m)
 {
     (void)ctx;
     if (!fps_above_30()) return;   /* only with the frame rate above 30 */
+    if (pose_off < 0) pose_off = getenv("TFU2_NO_POSE") != NULL;
+    if (pose_off) return;
     if (!ram_ok(m, 8)) return;
     const uint32_t arr = MEM_READ32(m + 4u);
     if (!ram_ok(arr, 64)) return;
@@ -13852,8 +14747,11 @@ static void pose_src(CPUContext *ctx, uint32_t m)
         }
     }
     SrcBlend *e = 0, *freep = 0;
+    uint32_t obj = 0, who = pkt_who(m, &obj);             /* the character (rt_pkt_out), not the packet's place */
+    if (cin_posed(obj)) return;                           /* (a cutscene poses him, already smoothed: rt_cin_bone_at) */
+    if (!who) who = arr;
     for (int i = 0; i < SB_N; i++) {
-        if (sb[i].arr == arr && sb[i].n == n) { e = &sb[i]; break; }
+        if (sb[i].arr == who && sb[i].n == n) { e = &sb[i]; break; }
         if (!freep && (!sb[i].arr || now_t - sb[i].used > 60750000ull * 2ull)) freep = &sb[i];
     }
     float now[PB_BONES * 16];
@@ -13861,7 +14759,7 @@ static void pose_src(CPUContext *ctx, uint32_t m)
     if (!e) {
         if (!freep) return;
         e = freep; memset(e, 0, sizeof *e);
-        e->arr = arr; e->n = n; e->used = now_t;
+        e->arr = who; e->n = n; e->used = now_t;          /* (arr: which character - the bones themselves are read and written at arr) */
         for (int bn = 0; bn < n; bn++) e->bt[bn].t_prev = e->bt[bn].t_cur = now_t;
         memcpy(e->prev, now, (size_t)n * 64u); memcpy(e->cur, now, (size_t)n * 64u);
         return;
@@ -13958,6 +14856,7 @@ static void pose_src(CPUContext *ctx, uint32_t m)
         }
         t->wrote = 1;
     }
+    pose_last = e;                                        /* (rt_pose_after gives the game's pose back) */
 }
 
 void rt_cam_eye_in(CPUContext *ctx)
@@ -14459,7 +15358,7 @@ static uint16_t input_read_(void)
                     /* LT: block, and with it the combo powers: LT + B Repulse, LT + X Saber Throw, LT + Y Mind Trick.
                        While LT is held, B, X and Y do only those (no Push, attack or Lightning). */
                     const int l2 = st[6] > 30 && !kb_duel, r2 = st[7] > 80, back = (x & 0x0020) != 0;   /* (a duel: LT is the Force, below) */
-                    static uint64_t rep_at, left_until, left_from, push_until;
+                    static uint64_t left_until, left_from, push_until;
                     const uint64_t shake = T * 2 / 5 + T / 20;        /* a Nunchuk shake, and a little more: Z or A stay held that long */
                     if ((x & 0x1000)) b |= WB_B;                              /* A / Cross: jump (B) */
                     if ((x & 0x4000) && !l2) b |= WB_A;
@@ -14477,7 +15376,7 @@ static uint16_t input_read_(void)
                     pad_was_r2 = r2;
                     if (x & 0x0100) b |= WB_DOWN;                             /* LB / L1: Force Dash (the Remote's D-pad down) */
                     if ((edge & 0x0100) && !back) TFU2_LOG(14);
-                    const int combo_busy = now < za_until || now < z_until || (rep_at && now < rep_at + shake) || now < left_until || now < tfu2_aim_until;
+                    const int combo_busy = now < za_until || now < z_until || now < pw_rep_until || now < left_until || now < tfu2_aim_until;
                                                                               /* (Mind Trick too: with the Remote on its side - blocking - the game
                                                                                  takes no aimed power; the reticle was on the enemy and nothing came) */
                     {
@@ -14501,7 +15400,11 @@ static uint16_t input_read_(void)
                         if (edge & 0x2000) { wm_swing(1, 1); nc_swing_t0 = now; nc_swings++; pw_fake_until = now + shake + T / 5; TFU2_LOG(4); back_used = 1; }   /* Back + B: shake both */
                         if (x & 0xF3D0 & ~0x2000) back_used = 1;
                     } else if (l2) {                                          /* LT held: the combo powers */
-                        if ((edge & 0x2000) && !combo_busy) { rep_at = now + T * 3 / 10; pw_rep_until = rep_at + shake + T / 5; TFU2_LOG(3); }   /* LT + B: Force Repulse (Z + A held, then shake both) */
+                        if (edge & 0x2000) {                                  /* LT + B: Force Repulse. Z held (it charges only while Z is), the rest
+                                                                                 done on the game's side (rt_repulse) for up to a second: in the middle of
+                                                                                 a saber swing it comes as soon as that is over */
+                            pw_rep_until = now + T; z_until = swing_at = left_until = tfu2_aim_until = 0; TFU2_LOG(3);
+                        }
                         if ((edge & 0x4000) && !combo_busy) { z_until = now + T / 2; swing_at = now + T / 10; pw_st_until = now + T * 7 / 10; TFU2_LOG(2); }
                                                                               /* LT + X: Saber Throw: Z held, then A (the game's AltAttack1, event 8;
                                                                                  shown as GripAttack1, 12, to Force_SaberThrow1 - see rt_move_event) */
@@ -14515,7 +15418,7 @@ static uint16_t input_read_(void)
                             mt_force_until = now + T * 2;
                             TFU2_LOG(15);
                         }
-                    } else if ((edge & 0x2000) && now >= z_until && now >= za_until && !(rep_at && now < rep_at + shake)) {   /* B / Circle: Force Push: the game's
+                    } else if ((edge & 0x2000) && now >= z_until && now >= za_until && now >= pw_rep_until) {   /* B / Circle: Force Push: the game's
                                                                                  own Push check says yes for a quarter of a second (no shake; see rt_gate_probe) */
                         if (x_at && now - x_at < T) {                         /* saber, saber, B: the special attack. On the Wii that's a
                                                                                  Nunchuk shake during a saber chain (the game's own AltAttackTap2):
@@ -14525,15 +15428,7 @@ static uint16_t input_read_(void)
                         } else { push_until = now + T / 4; TFU2_LOG(0); }
                     }
                     pad_force[0] = now < push_until;
-                    if (rep_at) {                                             /* Repulse: Z + A held for 0.3 s, then both shaken, Z + A held through it */
-                        if (now < rep_at + shake) { cz |= 1; if (now + T / 5 >= rep_at) b |= WB_A; }   /* Z first, A a tenth of a second later:
-                                                                                 Z and A together read as a saber attack */
-                        static int rep_sw;                                    /* the Remote shaken: three swings, right left right, 0.15 s apart */
-                        if (now >= rep_at && !za_until) { wm_swing(1, 1); rep_sw = 1; nc_swing_t0 = now; nc_swings++; za_until = now + shake; pw_fake_until = now + shake + T / 5; }
-                        if (rep_sw == 1 && now >= rep_at + T * 3 / 20) { wm_swing(1, -1); rep_sw = 2; }
-                        if (rep_sw == 2 && now >= rep_at + T * 3 / 10) { wm_swing(1, 1); rep_sw = 3; }
-                        if (now >= rep_at + shake) { rep_at = 0; za_until = 0; }
-                    }
+                    if (now < pw_rep_until) cz |= 1;                          /* Repulse: Z */
                     if (now >= left_from && now < left_until) b |= WB_LEFT;   /* Mind Trick: the Remote's Left (D-pad) */
                     static int back_was;
                     if (back_was && !back) { if (!back_used) { two_until = now + T / 7; TFU2_LOG(12); } back_used = 0; }   /* a plain tap of Back: 2 */
@@ -15316,7 +16211,6 @@ typedef struct {
 } BotMind;
 static BotMind bot_m[WM_DEVS];
 static unsigned long long bot_reports, bot_acts[6], bot_chase;
-static int unlock_on;                                     /* (further down) everything unlocked */
 static uint32_t bot_rand(BotMind *m) { m->rng = m->rng * 1664525u + 1013904223u; return m->rng >> 8; }
 static int ram_ok(uint32_t a, uint32_t n);
 /* Where fighter k stands: the game's hero table (script getHero) at 80605088, 12 bytes each, the actor
@@ -16187,35 +17081,55 @@ static void sysconf_make(const char *path)
     sysconf_patched = 2;
 }
 
-/* ---- Everything unlocked, for play tests.
-   The game has a switch of its own for this, "Remove Cheat Locks" in its debug settings: a byte at 80706700
-   (r13 - 47E0). The menus ask it for costumes, lightsaber crystals, cheats, databank and gallery. Multiplayer
-   characters and arenas have a list of their own (cMultiplayerUnlockData), which that switch doesn't reach: the two
-   functions that look something up in it are answered with yes (rt_unlock_ask). Nothing is written into the list,
-   so the save files keep what was really earned. "off" in native_unlock.txt (or the launcher's box) leaves all alone. */
+/* ---- Cheats (the launcher's Settings, Cheats; native_cheats.txt): things opened without earning them. All off by default.
+   The game has a switch of its own for this, "Remove Cheat Locks" in its debug settings: a byte at 80706700 (r13 - 47E0).
+   Seven of its screens ask it, in 16 places, so each can have a switch of its own: it is set just while the function that asks
+   runs, then put back (the debug menu's own still works). Multiplayer characters and arenas have a list of their own
+   (cMultiplayerUnlockData), which that byte doesn't reach: the two functions that look something up in it are answered with
+   yes (rt_unlock_ask). Off again, what was really earned is what there is - but for two, by the game's own doing: opening the
+   crystal screens makes every crystal owned, and the Force Upgrades screen gives points, and both are saved.
+   (native_unlock.txt, one switch for all and on by default, is no longer read.) */
 #define UNLOCK_BYTE 0x80706700u
-static int unlock_on = -1;                                /* -1: native_unlock.txt not read yet */
-static void unlock_read_switch(void)
+enum { UL_COSTUMES, UL_CRYSTALS, UL_POWERS, UL_LEVELS, UL_UNLEASHED, UL_CHEATS, UL_HELP, UL_DUEL, UL_N };
+static const char *const ul_name[UL_N] = {"costumes", "crystals", "powers", "levels", "unleashed", "cheats", "help", "multiplayer"};
+static uint8_t ul_on[UL_N]; static volatile int ul_read;
+static void unlock_read(void)
 {
-    char path[1200], word[16] = "";
-    snprintf(path, sizeof path, "%s/../native_unlock.txt", nand_root);
+    char path[1200], t[2000] = "";
+    snprintf(path, sizeof path, "%s/../native_cheats.txt", nand_root);
     FILE *f = fopen(path, "r");
-    if (f) { if (fscanf(f, "%15s", word) != 1) word[0] = 0; fclose(f); }
-    else if ((f = fopen(path, "w"))) {
-        fputs("on\n\nThe first word switches it: on = everything is unlocked for testing, off = only what you have earned.\n", f);
-        fclose(f);
+    if (f) { const size_t n = fread(t, 1, sizeof t - 1, f); t[n] = 0; fclose(f); }
+    printf("Cheats:");
+    int any = 0;
+    for (int i = 0; i < UL_N; i++) {
+        char k[32]; const int l = snprintf(k, sizeof k, "%s=on", ul_name[i]);
+        const char *p = t;
+        while ((p = strstr(p, k)) && p != t && p[-1] != '\n') p += l;
+        ul_on[i] = p != NULL;
+        if (p) { printf(" %s", ul_name[i]); any = 1; }
     }
-    unlock_on = !(word[0] == 'o' && word[1] == 'f') && !(word[0] == 'O' && (word[1] == 'f' || word[1] == 'F'));
+    printf("%s (native_cheats.txt)\n", any ? "" : " none");
+    fflush(stdout);
+    ul_read = 1;
 }
-static void unlock_tick(void)                             /* 100 times a second: the game clears it while starting up */
+static void unlock_tick(void) { if (!ul_read && nand_root[0]) unlock_read(); }   /* (once, as soon as the folder is known) */
+static int ul_depth; static uint8_t ul_was;
+static void ul_ask(int what)
 {
-    if (!nand_root[0]) return;
-    if (unlock_on < 0) { unlock_read_switch(); printf("Everything unlocked for testing: %s (native_unlock.txt)\n", unlock_on ? "on" : "off"); fflush(stdout); }
-    if (unlock_on && !MEM_READ8(UNLOCK_BYTE)) MEM_WRITE8(UNLOCK_BYTE, 1);
+    if (!ul_depth++) ul_was = MEM_READ8(UNLOCK_BYTE);
+    if (ul_on[what]) MEM_WRITE8(UNLOCK_BYTE, 1);
 }
+void rt_ul_done(CPUContext *ctx) { (void)ctx; if (ul_depth > 0 && !--ul_depth) MEM_WRITE8(UNLOCK_BYTE, ul_was); }
+void rt_ul_costumes(CPUContext *ctx) { (void)ctx; ul_ask(UL_COSTUMES); }
+void rt_ul_crystals(CPUContext *ctx) { (void)ctx; ul_ask(UL_CRYSTALS); }
+void rt_ul_powers(CPUContext *ctx) { (void)ctx; ul_ask(UL_POWERS); }
+void rt_ul_levels(CPUContext *ctx) { (void)ctx; ul_ask(UL_LEVELS); }
+void rt_ul_unleashed(CPUContext *ctx) { (void)ctx; ul_ask(UL_UNLEASHED); }
+void rt_ul_cheats(CPUContext *ctx) { (void)ctx; ul_ask(UL_CHEATS); }
+void rt_ul_help(CPUContext *ctx) { (void)ctx; ul_ask(UL_HELP); }
 int rt_unlock_ask(CPUContext *ctx)
 {
-    if (unlock_on <= 0) return 0;
+    if (!ul_on[UL_DUEL]) return 0;
     ctx->r[3] = 1;
     return 1;
 }
@@ -16641,6 +17555,7 @@ void rt_hw_write(uint32_t addr, uint32_t value, int bits)
     if (is_cp(addr)) cp_write(addr, value, bits);
     if (addr == 0xCC00300Cu) pi_fifo_base = value & 0x1FFFFFE0u;
     if (addr == 0xCC003010u) pi_fifo_end = value & 0x1FFFFFE0u;
+    rt_pipe_on = pi_fifo_end > pi_fifo_base;
     if (addr == 0xCC003014u) { pi_fifo_wptr = value & 0x1FFFFFE0u; wgp_n = 0; }
     r->value = value;
 }
@@ -17179,6 +18094,7 @@ static unsigned spd_rows, spd_part[6], spd_slow_n;
 static struct { uint32_t fn; unsigned n; } spd_fn[SPD_FN], spd_slow[SPD_FN];
 __declspec(dllimport) void *__stdcall OpenThread(unsigned long what, int inherit, unsigned long id);
 __declspec(dllimport) unsigned long __stdcall SuspendThread(void *h);
+__declspec(dllimport) int __stdcall SetThreadContext(void *h, const void *c);
 __declspec(dllimport) int __stdcall GetThreadContext(void *h, void *c);
 __declspec(dllimport) void *__stdcall RtlLookupFunctionEntry(uint64_t at, uint64_t *base, void *hist);
 uint32_t rt_nearest_function(const void *at, uintptr_t *off);
@@ -17195,6 +18111,7 @@ static const char *spd_name(uint32_t f, char *o, size_t n)   /* a game function,
     else snprintf(o, n, "(%s)", f == 0x100 ? "Windows" : f >= 4 && f < 4 + 4 * SPD_OWN ? spd_own[f / 4 - 1].name : "runtime");
     return o;
 }
+static uint64_t frz_stack_hi;                             /* the game thread's stack top */
 static uint32_t spd_running(void)                         /* stops the game's thread for a moment and looks where it is; 0: not known */
 {
     static _Alignas(16) uint8_t c[1232 + 16];
@@ -17207,7 +18124,7 @@ static uint32_t spd_running(void)                         /* stops the game's th
     ResumeThread(spd_game);                               /* (nothing between the two may wait for anything) */
     if (!rip) return 0;
     const uint32_t *e = RtlLookupFunctionEntry(rip, &base, NULL);
-    if (base != (uint64_t)(uintptr_t)GetModuleHandleA(NULL)) return 0x100;
+    if (base != (uint64_t)(uintptr_t)GetModuleHandleA(NULL)) return 0x100;   /* in Windows */
     if (!e) return 0x200;
     uint64_t at = base + e[0];
     uint32_t h = (uint32_t)(at >> 4) * 2654435761u >> 20;
@@ -17226,7 +18143,6 @@ static uint32_t spd_running(void)                         /* stops the game's th
    every 5 ms: where it is and what called it (return addresses on its stack). Each freeze is written
    to native_speed.txt with names (from the .pdb), and the most common places go into the report. */
 static volatile uint64_t frz_t0;                          /* when the clock tick now running began (0: none) */
-static uint64_t frz_stack_hi;                             /* the game thread's stack top */
 #define FRZ_DEPTH 10
 typedef struct { uint64_t at[FRZ_DEPTH]; int n; unsigned samples; unsigned ms; int tag; } FrzSig;
 static const char *const frz_tag[] = {"clock tick, game's thread", "no new picture, chip's thread", "no new picture, game's thread"};
@@ -17306,7 +18222,10 @@ static void frz_name(uint64_t a, char *o, size_t n)       /* module!function+off
             *(void **)&init = GetProcAddress(dh, "SymInitialize"); *(void **)&opts = GetProcAddress(dh, "SymSetOptions");
             *(void **)&from = GetProcAddress(dh, "SymFromAddr");
             proc = GetCurrentProcess();
-            if (init && opts && from) { opts(0x2 | 0x4); if (init(proc, NULL, 1)) ready = 1; }   /* undecorated names, deferred loads */
+            /* the search path: the game's own folder too (its .pdb lies next to it; not found from another working folder) */
+            char dir[1100] = ""; GetModuleFileNameA(NULL, dir, sizeof dir);
+            { char *b = strrchr(dir, '\\'); if (b) *b = 0; }
+            if (init && opts && from) { opts(0x2 | 0x4); if (init(proc, dir[0] ? dir : NULL, 1)) ready = 1; }   /* undecorated names, deferred loads */
         }
     }
     char mod[260] = "?";
@@ -17469,9 +18388,11 @@ static void spd_close(void)                               /* 10 seconds are over
 static void spd_watch(void)                               /* called on the game's thread */
 {
     spd_game = OpenThread(0x4A, 0, GetCurrentThreadId());
+    spd_game_id = GetCurrentThreadId();
     uint64_t hi; __asm__ volatile("movq %%gs:8, %0" : "=r"(hi));   /* its stack's top (TEB StackBase) */
     frz_stack_hi = hi;
 }
+static char *g_exe_base;                                  /* (set by crash_init) */
 static unsigned long __stdcall spd_thread(void *arg)
 {
     (void)arg;
@@ -17925,7 +18846,7 @@ static void rt_stop(const char *fmt, ...)
     out("Threads: %d, thread switches: %llu, interrupts: %llu (timer: %llu), video frames: %llu, slots of ended threads reused: %llu\n",
         g_fib_n, g_switches, g_irqs, dec_fires, vi_frames, g_fib_reused);
     out("Timer: came at most %.1f ms late; waits of over 20 s that ran to their very end: %llu\n", (double)dec_late_max / 60750.0, dec_long_n);
-    if (unlock_on >= 0) out("Unlock everything for testing: %s\n", unlock_on ? "on" : "off");
+    { int any = 0; out("Cheats (unlocked without earning):"); for (int i = 0; i < UL_N; i++) if (ul_on[i]) { out(" %s", ul_name[i]); any = 1; } out("%s\n", any ? "" : " none"); }
     out("Disc: %llu reads, %llu bytes, %u reads outside the game's files, %llu MB of the disc seen\n", disc_reads, disc_bytes, disc_misses, disc_new_bytes >> 20);
     if (frz_nsig) {
         static char t[4400];
@@ -18880,7 +19801,6 @@ static uintptr_t crash_at, crash_info[2];
 static void *crash_stack[40];
 static int crash_n;
 static const char *crash_thread;
-static char *g_exe_base;
 uint32_t rt_nearest_function(const void *at, uintptr_t *off);
 static void crash_where(const void *at)                  /* which part of the program is this? */
 {
@@ -19112,7 +20032,7 @@ int main(int argc, char **argv)
         if (!shape && (q = strstr(menu, "shape="))) shape = q + 6;
         if (!res && (q = strstr(menu, "res="))) res = q + 4;
     }
-    const char *fps = getenv("LSD_FPS");                  /* Frame Rate: 30 (default) or 60 (experimental) */
+    const char *fps = getenv("LSD_FPS");                  /* Frame Rate: 30 (default) or 60 */
     if (!fps) { const char *q = strstr(menu, "fps="); if (q) fps = q + 4; }
     if (!fps && !menu[0]) {                               /* (started from the launcher window: its file was not read above) */
         char mp[1200];
@@ -19144,7 +20064,7 @@ int main(int argc, char **argv)
                     vi_hz = (unsigned)fps_n;
                     printf("Frame rate: %d (experimental)\n", fps_n);
                 } else { MEM_WRITE32(0x807086A8u, 0x42700000u); printf("Frame rate: %d asked for, but the game's shortest step isn't as known: 60 instead\n", fps_n); }
-            } else printf("Frame rate: 60 (experimental)\n");
+            } else printf("Frame rate: 60\n");
         }
         else printf("Frame rate: %d asked for, but this isn't the game's limiter as known: left at 30\n", fps_n);
     }

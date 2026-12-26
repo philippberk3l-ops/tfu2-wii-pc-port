@@ -3,6 +3,27 @@
 Versions are MAJOR.MINOR.PATCH. They stay 0.x until the game is finished (1.0.0). Each release raises the last number
 (0.1.1, 0.1.2 ...); the middle one goes up only for a big step (0.2.0).
 
+## Not released yet
+
+Mostly by Wastelander121 (pull request 7).
+
+**Cheats** (by Wastelander121)
+- Settings has a Cheats page: costumes, crystals, Force upgrades, levels, the Unleashed difficulty, the game's own cheats,
+  Help pages and multiplayer characters each have a switch. All are off by default.
+- The old "everything unlocked" setting (native_unlock.txt) is no longer read. Turn on what you want on the new page.
+- Crystals and Force upgrades: once you open those screens with the cheat on, the game saves what it gave you.
+
+**Picture and speed** (by Wastelander121)
+- Faster when a graphics card draws. If something looks wrong, each speed-up can be switched off on the Debug page.
+- 60 frames a second is no longer experimental.
+- Above 30 frames a second: smoother cutscenes, capes and heads, and Starkiller stays in place in the Gorog's grip.
+- Distant shadows are right at higher resolutions.
+
+**Game** (by Wastelander121)
+- Force Repulse no longer comes out as Saber Throw.
+- Force Push goes forward, or where you steer it, and no longer at an enemy behind you.
+- A new costume while you replay a level starts that level again, not the latest story checkpoint.
+
 ## 0.1.4
 
 Mostly by Wastelander121 (pull requests 3, 4 and 5).
