@@ -3,6 +3,17 @@
 Versions are MAJOR.MINOR.PATCH. They stay 0.x until the game is finished (1.0.0). Each release raises the last number
 (0.1.1, 0.1.2 ...); the middle one goes up only for a big step (0.2.0).
 
+## Not released yet
+
+Asked for by Wastelander121 (issue 10).
+
+**Playing**
+- Button symbols: the game's texts and prompts show the buttons you use instead of the Wii Remote's: keyboard and mouse, or an
+  Xbox, PlayStation or Switch controller, whichever you touched last. The launcher's "Button symbols" (Settings, General) can
+  fix one of them, or bring back the Wii's own. The port draws them itself.
+- The game's lessons say what to press instead of asking you to shake or point the Wii Remote, in all five languages.
+- Switch controllers: the help bar and the list of keys had A and B the wrong way round.
+
 ## 0.1.7
 
 Mostly by Wastelander121 (pull request 11).

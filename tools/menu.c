@@ -152,6 +152,7 @@ static void write_gpu(const char *word);
 static void write_logos(int skip);
 static void write_debug(int on);
 static void write_strap(int skip);
+static void write_icons(int v);
 static void write_pointer(int hide);
 static void write_help(int hide);
 static void save_menu(void);
@@ -165,6 +166,8 @@ static void write_graphics(void);
 static int og_unlock(void) { return !unlock_sel; }       static void os_unlock(int v) { unlock_sel = !v; write_unlock(unlock_sel); }
 static int og_logo(void) { return logos_sel; }           static void os_logo(int v) { logos_sel = v; write_logos(v); }
 static int og_dbg(void) { return !debug_sel; }           static void os_dbg(int v) { debug_sel = !v; write_debug(debug_sel); }
+static int icons_sel;                     /* General: the button symbols, 0 automatic, 1 keyboard, 2 Xbox, 3 PlayStation, 4 Switch, 5 Wii (native_icons.txt) */
+static int og_icons(void) { return icons_sel; }          static void os_icons(int v) { icons_sel = v; write_icons(v); }
 static int og_strap(void) { return strap_sel; }          static void os_strap(int v) { strap_sel = v; write_strap(v); }
 static int og_ptr(void) { return ptrhide_sel; }          static void os_ptr(int v) { ptrhide_sel = v; write_pointer(v); }
 static int og_bots(void) { return bots_sel; }            static void os_bots(int v) { bots_sel = v; write_bots(v); }
@@ -225,6 +228,7 @@ static const struct { int tab, only; const wchar_t *label; int n; const wchar_t 
     {1, LSD, L"Everything unlocked", 2, {L"On", L"Off"}, og_unlock, os_unlock},
     {1, TFU, L"Company logos at the start", 2, {L"Play", L"Skip"}, og_logo, os_logo},
     {1, TFU, L"Debug menu  (Back + Start)", 2, {L"On", L"Off"}, og_dbg, os_dbg},
+    {1, TFU, L"Button symbols", 6, {L"Automatic", L"Keyboard and mouse", L"Xbox", L"PlayStation", L"Switch", L"Wii (original)"}, og_icons, os_icons},
     {1, TFU, L"Wii strap screen at the start", 2, {L"Show", L"Skip"}, og_strap, os_strap},
     {1, TFU, L"Wii pointer while playing", 2, {L"Show", L"Hide"}, og_ptr, os_ptr},
     {1, 0, L"Help bar in the game", 2, {L"Show", L"Hide"}, og_help, os_help},
@@ -534,6 +538,16 @@ static void write_debug(int on)
     write_text(L"native_debug.txt", t);
 }
 
+static const char *const icon_word[6] = {"auto", "keyboard", "xbox", "playstation", "switch", "wii"};
+static void write_icons(int v)
+{
+    char t[600];
+    snprintf(t, sizeof t, "%s\n\nThis file belongs to %ls: the button symbols the game shows.\nauto = they follow what you use (keyboard and mouse, or your controller);\n"
+             "keyboard = always keys and mouse; xbox, playstation, switch = a controller always gets these;\n"
+             "wii = the game's own pictures of the Wii Remote and Nunchuk, or your own in TFU2PC_textures.\n", icon_word[v < 0 || v > 5 ? 0 : v], G_TITLE);
+    write_text(L"native_icons.txt", t);
+}
+
 static void write_strap(int skip)
 {
     char t[400];
@@ -637,6 +651,9 @@ static void load_settings(void)
                                                                                               unless asked (a bot is Wii Remote 2, and the story listens to it) */
     logos_sel = !(read_text(L"native_logos.txt", b, sizeof b) && !strncmp(b, "play", 4));   /* skipped unless asked for */
     help_sel = read_text(L"native_help.txt", b, sizeof b) && !strncmp(b, "hide", 4);
+    icons_sel = 0;                                        /* no file: automatic */
+    if (read_text(L"native_icons.txt", b, sizeof b))
+        for (int i = 1; i < 6; i++) if (!strncmp(b, icon_word[i], strlen(icon_word[i]))) icons_sel = i;
     strap_sel = read_text(L"native_strap.txt", b, sizeof b) && !strncmp(b, "skip", 4);
     debug_sel = read_text(L"native_debug.txt", b, sizeof b) && !strncmp(b, "on", 2);
     autopress_sel = read_text(L"native_autopress.txt", b, sizeof b) && !strncmp(b, "on", 2);

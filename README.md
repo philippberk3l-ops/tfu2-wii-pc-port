@@ -71,7 +71,9 @@ Press **F1** in the game to show or hide the help bar with your buttons.
 | Debug menu (story only, when it is on in the launcher) | Start + Back | Options + Create |
 | Move / camera | Left / right stick | Left / right stick |
 
-Switch controllers use the buttons in the same places. While locked on, flick the right stick to pick the next enemy.
+The game shows the symbols of whatever you touched last: keyboard and mouse, or an Xbox, PlayStation or Switch controller. **Button symbols** in the launcher (Settings, General) can fix one of them, or bring back the Wii's own.
+
+On a Switch controller, the buttons called A, B, X and Y do what jump, Force push, Lightning and attack do: A jumps, B pushes, Y attacks, X is Lightning. While locked on, flick the right stick to pick the next enemy.
 
 On the keyboard, move with WASD, attack with the left mouse button, grip with the right one, block with Ctrl and lock on with the middle mouse button. The console window lists every key when the game starts. **F11** switches full screen.
 
