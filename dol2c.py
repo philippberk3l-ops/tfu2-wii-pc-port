@@ -15002,10 +15002,11 @@ static void chal_rows(int x, int y, int w, int rh, int fs, int n, const char *co
     chal_n.row_y0 = (float)(y0 + y) / (float)H; chal_n.row_h = (float)rh / (float)H;
     chal_n.x0 = (float)(x0 + x) / (float)W; chal_n.x1 = (float)(x0 + x + w) / (float)W;
 }
+static int icon_style(void);
 static void chal_draw(uint32_t *px, int w, int h)         /* into the finished picture, on the window's thread */
 {
     static char was[96];
-    const int show = chal_n.show, on = chal_n.on, sel = chal_n.sel, count = chal_n.count, goal = chal_n.goal, secs = chal_n.secs, life = chal_n.life, won = chal_n.won;
+    const int show = chal_n.show, on = chal_n.on, sel = chal_n.sel, count = chal_n.count, goal = chal_n.goal, secs = chal_n.secs, life = chal_n.life, won = chal_n.won, dev = icon_style();
     if (!show || w < 160 || h < 120) return;
     if (!chal_g.state) {
         void *g = LoadLibraryA("gdi32.dll"), *k = LoadLibraryA("kernel32.dll");
@@ -15021,7 +15022,7 @@ static void chal_draw(uint32_t *px, int w, int h)         /* into the finished p
     if (bw > w * 96 / 100) bw = w * 96 / 100;
     const int x0 = (w - bw) / 2, y0 = show == 3 ? h / 30 : (h - bh) / 2;
     char key[96];
-    snprintf(key, sizeof key, "%d %d %d %d %d %d %d %d %d %d", show, show == 1 ? -1 : on, sel, count, goal, secs, life, won, w, h);
+    snprintf(key, sizeof key, "%d %d %d %d %d %d %d %d %d %d %d", show, show == 1 ? -1 : on, sel, count, goal, secs, life, won, w, h, dev);
     if (strcmp(key, was) || !chal_g.px) {
         if (!chal_page(bw, bh)) return;
         snprintf(was, sizeof was, "%s", key);
@@ -15040,7 +15041,7 @@ static void chal_draw(uint32_t *px, int w, int h)         /* into the finished p
             if (chal_goal[i]) snprintf(line, sizeof line, "Goal: %d", chal_goal[i]);
             if (chal_secs[i]) snprintf(line + strlen(line), sizeof line - strlen(line), "\nTime: %d:%02d", chal_secs[i] / 60, chal_secs[i] % 60);
             if (line[0]) chal_text(fs, 600, 0xFFFFFF, half + pad, y, bw - half - 2 * pad, line, 0, 1);
-            chal_text(fs * 8 / 10, 400, CHAL_DIM, pad, bh - fs * 16 / 10, bw - 2 * pad, "A / Enter: start        B / Esc: back", 1, 1);
+            chal_text(fs * 8 / 10, 400, CHAL_DIM, pad, bh - fs * 16 / 10, bw - 2 * pad, !dev ? "Enter: start        Esc: back" : dev == 2 ? "Cross: start        Circle: back" : "A: start        B: back", 1, 1);
         } else if (show == 2) {                           /* how it went */
             const char *s[2] = {chal_n.again, chal_n.other};
             const int pad = bh / 12, fs = bh / 13, rh = bh * 17 / 100;
@@ -16957,12 +16958,13 @@ void rt_move_yaw(CPUContext *ctx)
    that is to one side of the way he faces - to the other he went straight on. The way it worked out is still where it left it
    (its frame, 272 long: +112 and +120, the stick in his own directions), so he is turned by that then. */
 static void cam_w(uint32_t a, float f);
+static int stick_deep;                                    /* one of the three called by another: the yaw is ours already, the outer one gives it back */
 static uint32_t dash_view, dash_yaw_was, dash_act, dash_sp, dash_rot;
 static unsigned long long dash_n, dash_turn_n, dash_side_n;
 static uint32_t lock_tgt; static int lock_listed(uint32_t who);
 static void stick_ours(uint32_t act)
 {
-    dash_view = 0;
+    if (dash_view) { stick_deep++; return; }
     if (!cam_yaw_mouse || !cam_own_t || tb_now() - cam_own_t > 60750000u / 4 || !cam_on_now() || !isfinite(cam_own_yaw)) return;
     if (!qte_addr_ok(act) || MEM_READ32(0x80605088u + 4u) != act) return;
     const uint32_t v = MEM_READ32(act + 3804u);
@@ -16970,7 +16972,7 @@ static void stick_ours(uint32_t act)
     dash_yaw_was = MEM_READ32(v + 20u); dash_view = v;
     cam_w(v + 20u, cam_own_yaw);
 }
-static void stick_back(void) { if (dash_view) MEM_WRITE32(dash_view + 20u, dash_yaw_was); dash_view = 0; }
+static void stick_back(void) { if (stick_deep) { stick_deep--; return; } if (dash_view) MEM_WRITE32(dash_view + 20u, dash_yaw_was); dash_view = 0; }
 void rt_stick_in(CPUContext *ctx) { stick_ours(qte_addr_ok(ctx->r[3]) ? MEM_READ32(ctx->r[3] + 4u) : 0); }
 void rt_stick_out(CPUContext *ctx) { (void)ctx; stick_back(); }
 void rt_dash_in(CPUContext *ctx)
@@ -20720,7 +20722,10 @@ static void chal_look(CPUContext *ctx, const char *tag, char *to, size_t room)  
         }
         to[n++] = *s++;
     }
-    while (n && ((uint8_t)to[n - 1] & 0xC0) == 0x80 && n + 4 >= room) n--;   /* (never half a letter) */
+    if (*s && ((uint8_t)*s & 0xC0) == 0x80) {             /* cut off inside a letter: all of that letter goes */
+        while (n && ((uint8_t)to[n - 1] & 0xC0) == 0x80) n--;
+        if (n) n--;
+    }
     to[n] = 0;
 }
 static void chal_texts(CPUContext *ctx)
